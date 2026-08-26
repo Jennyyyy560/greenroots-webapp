@@ -1,0 +1,91 @@
+<template>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-greenroots">
+    <div class="container">
+      <router-link class="navbar-brand fw-bold" to="/"> 🌿 GreenRoots Melbourne </router-link>
+
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#navbarNav"
+        aria-controls="navbarNav"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <router-link class="nav-link" active-class="active" exact-active-class="active" to="/">
+              Home
+            </router-link>
+          </li>
+          <li class="nav-item">
+            <router-link class="nav-link" active-class="active" to="/programs">
+              Programs
+            </router-link>
+          </li>
+          <li class="nav-item">
+            <router-link class="nav-link" active-class="active" to="/explore">
+              Explore & Map
+            </router-link>
+          </li>
+          <li class="nav-item">
+            <router-link class="nav-link" active-class="active" to="/get-involved">
+              Get Involved
+            </router-link>
+          </li>
+          <li class="nav-item">
+            <router-link class="nav-link" active-class="active" to="/contact">
+              Contact
+            </router-link>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+</template>
+
+<script setup></script>
+
+<style scoped>
+.navbar {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.nav-link {
+  font-weight: 500;
+  padding: 0.5rem 1rem !important;
+}
+
+.nav-link:hover {
+  color: #d8f3dc !important;
+}
+
+.nav-link.active {
+  color: #d8f3dc !important;
+  border-bottom: 2px solid #d8f3dc;
+}
+
+@media (max-width: 992px) {
+  .nav-link.active {
+    border-bottom: none;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+  }
+}
+
+@media (max-width: 576px) {
+  .navbar-brand {
+    font-size: 0.9rem;
+  }
+}
+
+@media (min-width: 1400px) {
+  .navbar-brand {
+    font-size: 1.5rem;
+  }
+}
+</style>

@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "icon": "🌳",
+    "title": "Tree Planting Days",
+    "description": "Join us for community tree-planting events across Sunshine, Braybrook, and St Albans. All tools and training provided.",
+    "status": "Active",
+    "locations": "Sunshine, Braybrook, St Albans"
+  },
+  {
+    "id": 2,
+    "icon": "🌿",
+    "title": "Biodiversity Corridors",
+    "description": "Creating native habitat corridors to support local wildlife. Includes weed removal and indigenous plantings.",
+    "status": "Ongoing",
+    "locations": "Deer Park, St Albans"
+  },
+  {
+    "id": 3,
+    "icon": "🌱",
+    "title": "Community Nurseries",
+    "description": "Grow your own native plants at our community nurseries. Learn propagation techniques and take plants home.",
+    "status": "Active",
+    "locations": "Sunshine, Deer Park"
+  },
+  {
+    "id": 4,
+    "icon": "🐝",
+    "title": "Pollinator Gardens",
+    "description": "Establishing gardens that attract bees, butterflies, and birds. A great way to support urban biodiversity.",
+    "status": "New",
+    "locations": "Braybrook, St Albans"
+  },
+  {
+    "id": 5,
+    "icon": "🌲",
+    "title": "Urban Forest Strategy",
+    "description": "Working with council to develop a long-term urban forest strategy for western Melbourne suburbs.",
+    "status": "Planning",
+    "locations": "All western suburbs"
+  },
+  {
+    "id": 6,
+    "icon": "🧑‍🌾",
+    "title": "Volunteer Training",
+    "description": "Free training sessions for volunteers covering tree care, species identification, and safe planting practices.",
+    "status": "Active",
+    "locations": "Various locations"
+  }
+]

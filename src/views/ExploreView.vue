@@ -40,81 +40,22 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 
-const greenSpaces = ref([
-  {
-    id: 1,
-    name: 'Sunshine Community Garden',
-    suburb: 'Sunshine',
-    type: 'Community Garden',
-    description:
-      'A thriving community garden with native plants, fruit trees, and vegetable plots. Regular working bees every Saturday.',
-    treesPlanted: 85,
-    volunteers: 42,
-    features: ['Native Plants', 'Fruit Trees', 'Composting'],
-  },
-  {
-    id: 2,
-    name: 'Braybrook Wetlands',
-    suburb: 'Braybrook',
-    type: 'Wetland Reserve',
-    description:
-      'Restored wetland area supporting native bird species and aquatic life. Great for birdwatching and nature walks.',
-    treesPlanted: 120,
-    volunteers: 28,
-    features: ['Wetland', 'Bird Habitat', 'Walking Trails'],
-  },
-  {
-    id: 3,
-    name: 'St Albans Urban Forest',
-    suburb: 'St Albans',
-    type: 'Urban Forest',
-    description:
-      'A newly planted urban forest corridor connecting local parks. Part of our long-term biodiversity strategy.',
-    treesPlanted: 210,
-    volunteers: 56,
-    features: ['Native Trees', 'Wildlife Corridor', 'Benches'],
-  },
-  {
-    id: 4,
-    name: 'Deer Park Nature Reserve',
-    suburb: 'Deer Park',
-    type: 'Nature Reserve',
-    description:
-      'A 5-hectare reserve undergoing ecological restoration. Home to kangaroos and diverse bird species.',
-    treesPlanted: 340,
-    volunteers: 31,
-    features: ['Grassland', 'Eucalypts', 'Wildlife'],
-  },
-  {
-    id: 5,
-    name: 'Braybrook Community Orchard',
-    suburb: 'Braybrook',
-    type: 'Orchard',
-    description:
-      'A shared community orchard with heritage apple, pear, and stone fruit varieties. Open to all residents.',
-    treesPlanted: 45,
-    volunteers: 19,
-    features: ['Fruit Trees', 'Heritage Varieties', 'Picnic Area'],
-  },
-  {
-    id: 6,
-    name: 'Sunshine Green Corridor',
-    suburb: 'Sunshine',
-    type: 'Green Corridor',
-    description:
-      'Linking Sunshine Park to the Maribyrnong River through native plantings and shared paths.',
-    treesPlanted: 175,
-    volunteers: 34,
-    features: ['Shared Path', 'Native Plantings', 'Connectivity'],
-  },
-])
+const greenSpaces = ref([])
+const loading = ref(true)
+const error = ref(false)
+
+onMounted(async () => {
+  try {
+    const response = await fetch('/data/greenspaces.json')
+    if (!response.ok) throw new Error('Network response was not ok')
+    greenSpaces.value = await response.json()
+  } catch (err) {
+    console.error('Failed to load green spaces:', err)
+    error.value = true
+  } finally {
+    loading.value = false
+  }
+})
 </script>
-
-<style scoped>
-.bg-greenroots-light {
-  background-color: #52b788;
-  color: white;
-}
-</style>

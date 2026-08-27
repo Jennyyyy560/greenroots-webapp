@@ -23,8 +23,16 @@
             </router-link>
           </li>
           <li class="nav-item">
+            <router-link class="nav-link" active-class="active" to="/about"> About </router-link>
+          </li>
+          <li class="nav-item">
             <router-link class="nav-link" active-class="active" to="/programs">
               Programs
+            </router-link>
+          </li>
+          <li class="nav-item">
+            <router-link class="nav-link" active-class="active" to="/get-involved">
+              Get Involved
             </router-link>
           </li>
           <li class="nav-item">
@@ -33,8 +41,13 @@
             </router-link>
           </li>
           <li class="nav-item">
-            <router-link class="nav-link" active-class="active" to="/get-involved">
-              Get Involved
+            <router-link class="nav-link" active-class="active" to="/resources">
+              Resources
+            </router-link>
+          </li>
+          <li class="nav-item">
+            <router-link class="nav-link" active-class="active" to="/account">
+              My Account
             </router-link>
           </li>
           <li class="nav-item">
@@ -54,21 +67,17 @@
 .navbar {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
 }
-
 .nav-link {
   font-weight: 500;
   padding: 0.5rem 1rem !important;
 }
-
 .nav-link:hover {
   color: #d8f3dc !important;
 }
-
 .nav-link.active {
   color: #d8f3dc !important;
   border-bottom: 2px solid #d8f3dc;
 }
-
 @media (max-width: 992px) {
   .nav-link.active {
     border-bottom: none;
@@ -76,13 +85,11 @@
     border-radius: 4px;
   }
 }
-
 @media (max-width: 576px) {
   .navbar-brand {
     font-size: 0.9rem;
   }
 }
-
 @media (min-width: 1400px) {
   .navbar-brand {
     font-size: 1.5rem;

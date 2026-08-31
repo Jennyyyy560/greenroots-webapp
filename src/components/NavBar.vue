@@ -65,6 +65,7 @@
 
 <style scoped>
 .navbar {
+  position: relative;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
 }
 .nav-link {
@@ -93,6 +94,22 @@
 @media (min-width: 1400px) {
   .navbar-brand {
     font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .navbar-collapse {
+    position: absolute;
+    top: 100%;
+    left: -1rem;
+    right: -1rem;
+    background-color: #2f6b3a;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    padding: 0.5rem 1.5rem 1rem;
+    z-index: 1050;
+    border-radius: 0 0 8px 8px;
+    max-height: 80vh;
+    overflow-y: auto;
   }
 }
 </style>

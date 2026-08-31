@@ -5,57 +5,41 @@
       Discover planting sites and greening projects across Melbourne's western suburbs.
     </p>
 
-    <div class="row">
+    <div v-if="loading" class="text-center text-muted">Loading green spaces...</div>
+    <div v-else-if="error" class="text-center text-danger">
+      Could not load green spaces. Please try again later.
+    </div>
+
+    <div v-else class="row">
       <div v-for="site in greenSpaces" :key="site.id" class="col-md-6 col-lg-4 mb-4">
         <div class="card hover-card h-100 shadow-sm border-0">
           <div class="card-body">
-            <div class="d-flex justify-content-between align-items-start">
-              <h5 class="card-title text-greenroots">{{ site.name }}</h5>
-              <span class="badge bg-greenroots-light">{{ site.type }}</span>
-            </div>
-            <p class="card-text text-muted small">{{ site.suburb }}</p>
-            <p class="card-text">{{ site.description }}</p>
-            <div class="mt-2">
-              <span class="badge bg-secondary me-1">🌳 {{ site.treesPlanted }}</span>
-              <span class="badge bg-secondary">👥 {{ site.volunteers }}</span>
-            </div>
-            <div class="mt-3">
-              <span
-                v-for="(feature, index) in site.features"
-                :key="index"
-                class="badge bg-light text-dark me-1"
-              >
-                {{ feature }}
-              </span>
-            </div>
+            <h5 class="card-title text-greenroots mb-0">{{ site.name }}</h5>
+            <p class="text-muted small mb-2">
+              <span class="badge bg-greenroots-light me-1">{{ site.type }}</span>
+              📍 {{ site.suburb }}
+            </p>
+            <p class="card-text text-muted small">{{ site.description }}</p>
+            <p class="text-muted small mb-0 mt-2">
+              🌳 {{ site.treesPlanted }} trees planted &nbsp;·&nbsp; 👥
+              {{ site.volunteers }} volunteers
+            </p>
           </div>
         </div>
       </div>
-    </div>
-
-    <div class="text-center text-muted small mt-4">
-      Data dynamically fetched from internal data structure (BR B.2)
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { useFetchJson } from '../composables/useFetchJson'
 
-const greenSpaces = ref([])
-const loading = ref(true)
-const error = ref(false)
-
-onMounted(async () => {
-  try {
-    const response = await fetch('/data/greenspaces.json')
-    if (!response.ok) throw new Error('Network response was not ok')
-    greenSpaces.value = await response.json()
-  } catch (err) {
-    console.error('Failed to load green spaces:', err)
-    error.value = true
-  } finally {
-    loading.value = false
-  }
-})
+const { data: greenSpaces, loading, error } = useFetchJson('/data/greenspaces.json')
 </script>
+
+<style scoped>
+.bg-greenroots-light {
+  background-color: #52b788;
+  color: white;
+}
+</style>

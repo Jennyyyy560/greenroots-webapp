@@ -29,32 +29,13 @@
         </div>
       </div>
     </div>
-
-    <div class="text-center text-muted small mt-4">
-      Data dynamically fetched from internal JSON data structure (BR B.2)
-    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { useFetchJson } from '../composables/useFetchJson'
 
-const programs = ref([])
-const loading = ref(true)
-const error = ref(false)
-
-onMounted(async () => {
-  try {
-    const response = await fetch('/data/programs.json')
-    if (!response.ok) throw new Error('Network response was not ok')
-    programs.value = await response.json()
-  } catch (err) {
-    console.error('Failed to load programs:', err)
-    error.value = true
-  } finally {
-    loading.value = false
-  }
-})
+const { data: programs, loading, error } = useFetchJson('/data/programs.json')
 </script>
 
 <style scoped>

@@ -111,3 +111,9 @@ main {
     max-width: 1320px;
   }
 }
+
+@media (min-width: 992px) and (max-width: 1200px) {
+  .hero-section {
+    padding: 3.5rem 0;
+  }
+}

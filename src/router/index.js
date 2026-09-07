@@ -7,6 +7,8 @@ import ExploreView from '../views/ExploreView.vue'
 import ResourcesView from '../views/ResourcesView.vue'
 import AccountView from '../views/AccountView.vue'
 import ContactView from '../views/ContactView.vue'
+import AdminDashboardView from '../views/AdminDashboardView.vue'
+import VolunteerDashboardView from '../views/VolunteerDashboardView.vue'
 
 const routes = [
   { path: '/', name: 'Home', component: HomeView },
@@ -17,6 +19,8 @@ const routes = [
   { path: '/resources', name: 'Resources', component: ResourcesView },
   { path: '/account', name: 'Account', component: AccountView },
   { path: '/contact', name: 'Contact', component: ContactView },
+  { path: '/volunteer-dashboard', name: 'VolunteerDashboard', component: VolunteerDashboardView },
+  { path: '/admin-dashboard', name: 'AdminDashboard', component: AdminDashboardView },
 ]
 
 const router = createRouter({

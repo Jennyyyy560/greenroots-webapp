@@ -103,7 +103,7 @@
     top: 100%;
     left: -1rem;
     right: -1rem;
-    background-color: #2f6b3a;
+    background-color: #2d6a4f;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
     padding: 0.5rem 1.5rem 1rem;
     z-index: 1050;

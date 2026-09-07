@@ -20,26 +20,50 @@
               📍 {{ site.suburb }}
             </p>
             <p class="card-text text-muted small">{{ site.description }}</p>
-            <p class="text-muted small mb-0 mt-2">
+            <p class="text-muted small mb-2 mt-2">
               🌳 {{ site.treesPlanted }} trees planted &nbsp;·&nbsp; 👥
               {{ site.volunteers }} volunteers
             </p>
+
+            <hr class="my-2" />
+
+            <StarRating
+              :site-id="site.id"
+              :average="ratingsStore.getAverageRating(site.id)"
+              :count="ratingsStore.getRatingCount(site.id)"
+              :user-rating="currentUserRating(site.id)"
+              :clickable="authStore.isAuthenticated"
+              @rate="handleRate"
+            />
+            <div v-if="!authStore.isAuthenticated" class="text-center small text-muted mt-1">
+              Login to rate this green space
+            </div>
           </div>
         </div>
       </div>
     </div>
+
+    <div class="text-center text-muted small mt-4">Aggregated rating feature (BR C.3)</div>
   </div>
 </template>
 
 <script setup>
 import { useFetchJson } from '../composables/useFetchJson'
+import { useRatingsStore } from '../stores/ratings'
+import { useAuthStore } from '../stores/auth'
+import StarRating from '../components/StarRating.vue'
 
 const { data: greenSpaces, loading, error } = useFetchJson('/data/greenspaces.json')
-</script>
+const ratingsStore = useRatingsStore()
+const authStore = useAuthStore()
 
-<style scoped>
-.bg-greenroots-light {
-  background-color: #52b788;
-  color: white;
+function currentUserRating(siteId) {
+  if (!authStore.isAuthenticated) return null
+  return ratingsStore.getUserRating(siteId, authStore.user.id)
 }
-</style>
+
+function handleRate({ siteId, score }) {
+  if (!authStore.isAuthenticated) return
+  ratingsStore.submitRating(siteId, score, authStore.user.id)
+}
+</script>

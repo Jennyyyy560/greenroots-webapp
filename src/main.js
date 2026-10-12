@@ -13,12 +13,13 @@ const app = createApp(App)
 const pinia = createPinia()
 
 app.use(pinia)
-app.use(router)
-
-const authStore = useAuthStore()
-authStore.checkAuth()
 
 const ratingsStore = useRatingsStore()
 ratingsStore.initRatings()
 
-app.mount('#app')
+// Wait for Firebase to restore the logged-in session before the router runs its guards
+const authStore = useAuthStore()
+authStore.init().then(() => {
+  app.use(router)
+  app.mount('#app')
+})

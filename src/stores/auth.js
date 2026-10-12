@@ -1,135 +1,163 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged,
+  updateProfile,
+} from 'firebase/auth'
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore'
+import { auth, db, googleProvider } from '../firebase/config'
+
+function friendlyError(error) {
+  const messages = {
+    'auth/invalid-credential': 'Invalid email or password',
+    'auth/wrong-password': 'Invalid email or password',
+    'auth/user-not-found': 'Invalid email or password',
+    'auth/email-already-in-use': 'Email already registered',
+    'auth/weak-password': 'Password must be at least 6 characters',
+    'auth/too-many-requests': 'Too many attempts. Please try again later.',
+    'auth/popup-closed-by-user': 'Google sign-in was cancelled',
+    'auth/network-request-failed': 'Network error. Check your connection.',
+  }
+  return messages[error?.code] || 'Something went wrong. Please try again.'
+}
 
 export const useAuthStore = defineStore('auth', () => {
-  // used only if localStorage is empty
-  const SEED_USERS = [
-    {
-      id: 1,
-      name: 'Priya Nair',
-      email: 'priya@example.com',
-      password: 'password123',
-      role: 'volunteer',
-    },
-    {
-      id: 2,
-      name: 'Bao Tran',
-      email: 'bao@greenroots.org',
-      password: 'admin123',
-      role: 'admin',
-    },
-  ]
-
-  function loadUsers() {
-    const saved = localStorage.getItem('registeredUsers')
-    if (saved) {
-      try {
-        return JSON.parse(saved)
-      } catch (e) {
-        localStorage.removeItem('registeredUsers')
-      }
-    }
-    return [...SEED_USERS]
-  }
-
-  // ===== State =====
   const user = ref(null)
   const isAuthenticated = ref(false)
   const userRole = ref('')
-  const mockUsers = ref(loadUsers())
+  const loading = ref(false)
 
   const getCurrentUser = computed(() => user.value)
   const getIsAdmin = computed(() => userRole.value === 'admin')
   const getIsVolunteer = computed(() => userRole.value === 'volunteer')
 
-  function saveUsers() {
-    localStorage.setItem('registeredUsers', JSON.stringify(mockUsers.value))
+  async function loadProfile(firebaseUser, displayName) {
+    const ref = doc(db, 'users', firebaseUser.uid)
+    const snap = await getDoc(ref)
+
+    if (snap.exists()) return snap.data()
+
+    const profile = {
+      name: displayName || firebaseUser.displayName || firebaseUser.email.split('@')[0],
+      email: firebaseUser.email,
+      role: 'volunteer',
+      provider: firebaseUser.providerData[0]?.providerId || 'password',
+      createdAt: serverTimestamp(),
+    }
+    await setDoc(ref, profile)
+    return profile
   }
 
-  function login(email, password) {
-    const foundUser = mockUsers.value.find((u) => u.email === email && u.password === password)
-
-    if (foundUser) {
-      user.value = {
-        id: foundUser.id,
-        name: foundUser.name,
-        email: foundUser.email,
-        role: foundUser.role,
-      }
-      isAuthenticated.value = true
-      userRole.value = foundUser.role
-
-      localStorage.setItem('authUser', JSON.stringify(user.value))
-      return { success: true, user: user.value }
-    }
-
-    return { success: false, message: 'Invalid email or password' }
-  }
-
-  function register(name, email, password) {
-    const existing = mockUsers.value.find((u) => u.email === email)
-    if (existing) {
-      return { success: false, message: 'Email already registered' }
-    }
-
-    const newUser = {
-      id: mockUsers.value.length + 1,
-      name,
-      email,
-      password,
-      role: 'volunteer', // default role
-    }
-    mockUsers.value.push(newUser)
-    saveUsers()
-
-    // auto-login after registration
+  function setUser(firebaseUser, profile) {
+    const role = String(profile.role || '')
+      .trim()
+      .toLowerCase()
+    profile = { ...profile, role }
     user.value = {
-      id: newUser.id,
-      name: newUser.name,
-      email: newUser.email,
-      role: newUser.role,
+      id: firebaseUser.uid,
+      name: profile.name,
+      email: firebaseUser.email,
+      role: profile.role,
+      provider: profile.provider,
     }
+    userRole.value = profile.role
     isAuthenticated.value = true
-    userRole.value = newUser.role
-    localStorage.setItem('authUser', JSON.stringify(user.value))
-
-    return { success: true, user: user.value }
   }
 
-  function logout() {
+  function clearUser() {
     user.value = null
-    isAuthenticated.value = false
     userRole.value = ''
-    localStorage.removeItem('authUser')
+    isAuthenticated.value = false
   }
 
-  function checkAuth() {
-    const stored = localStorage.getItem('authUser')
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored)
-        user.value = parsed
-        isAuthenticated.value = true
-        userRole.value = parsed.role
-      } catch (e) {
-        localStorage.removeItem('authUser')
-      }
+  async function login(email, password) {
+    loading.value = true
+    try {
+      const cred = await signInWithEmailAndPassword(auth, email, password)
+      const profile = await loadProfile(cred.user)
+      setUser(cred.user, profile)
+      return { success: true, user: user.value }
+    } catch (error) {
+      return { success: false, message: friendlyError(error) }
+    } finally {
+      loading.value = false
     }
+  }
+
+  async function loginWithGoogle() {
+    loading.value = true
+    try {
+      const cred = await signInWithPopup(auth, googleProvider)
+      const profile = await loadProfile(cred.user)
+      setUser(cred.user, profile)
+      return { success: true, user: user.value }
+    } catch (error) {
+      return { success: false, message: friendlyError(error) }
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function register(name, email, password) {
+    loading.value = true
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, password)
+      await updateProfile(cred.user, { displayName: name })
+      const profile = await loadProfile(cred.user, name)
+      setUser(cred.user, profile)
+      return { success: true, user: user.value }
+    } catch (error) {
+      return { success: false, message: friendlyError(error) }
+    } finally {
+      loading.value = false
+    }
+  }
+
+  async function logout() {
+    await signOut(auth)
+    clearUser()
+  }
+
+  let readyPromise = null
+  function init() {
+    if (readyPromise) return readyPromise
+    readyPromise = new Promise((resolve) => {
+      onAuthStateChanged(auth, async (firebaseUser) => {
+        if (firebaseUser) {
+          try {
+            const profile = await loadProfile(firebaseUser)
+            setUser(firebaseUser, profile)
+          } catch (error) {
+            console.error('Failed to load user profile:', error)
+            clearUser()
+          }
+        } else {
+          clearUser()
+        }
+        resolve()
+      })
+    })
+    return readyPromise
   }
 
   return {
     user,
     isAuthenticated,
     userRole,
-    mockUsers,
+    loading,
 
     getCurrentUser,
     getIsAdmin,
     getIsVolunteer,
 
     login,
+    loginWithGoogle,
     register,
     logout,
-    checkAuth,
+    init,
   }
 })

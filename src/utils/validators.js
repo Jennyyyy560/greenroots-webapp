@@ -6,3 +6,8 @@ export function isValidEmail(email) {
 export function isRequired(value) {
   return Boolean(value && value.trim())
 }
+
+export function sanitizeText(value) {
+  if (!value) return ''
+  return value.trim().replace(/<[^>]*>/g, '')
+}

@@ -46,6 +46,38 @@
             </li>
           </ul>
 
+          <!-- BR D.1 External Authentication: Google sign-in via Firebase -->
+          <div class="d-grid mb-3">
+            <button
+              type="button"
+              class="btn btn-outline-dark btn-lg google-btn"
+              :disabled="authStore.loading"
+              @click="handleGoogleLogin"
+            >
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" class="me-2">
+                <path
+                  fill="#FFC107"
+                  d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"
+                />
+                <path
+                  fill="#FF3D00"
+                  d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"
+                />
+                <path
+                  fill="#4CAF50"
+                  d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"
+                />
+                <path
+                  fill="#1976D2"
+                  d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"
+                />
+              </svg>
+              Continue with Google
+            </button>
+          </div>
+          <div v-if="googleError" class="alert alert-danger" role="alert">{{ googleError }}</div>
+          <div class="divider text-muted small mb-3"><span>or use your email</span></div>
+
           <div v-if="isLoginMode" class="card shadow-sm border-0">
             <div class="card-body">
               <h5 class="card-title text-center mb-4">Login to your account</h5>
@@ -83,17 +115,17 @@
                 </div>
 
                 <div class="d-grid">
-                  <button type="submit" class="btn btn-greenroots btn-lg">Login</button>
+                  <button
+                    type="submit"
+                    class="btn btn-greenroots btn-lg"
+                    :disabled="authStore.loading"
+                  >
+                    {{ authStore.loading ? 'Signing in...' : 'Login' }}
+                  </button>
                 </div>
 
                 <div v-if="loginError" class="alert alert-danger mt-3">
                   {{ loginError }}
-                </div>
-
-                <div class="text-center mt-3 text-muted small">
-                  <p>Demo accounts:</p>
-                  <p class="mb-0">Volunteer: priya@example.com / password123</p>
-                  <p>Admin: bao@greenroots.org / admin123</p>
                 </div>
               </form>
             </div>
@@ -170,14 +202,20 @@
                 </div>
 
                 <div class="d-grid">
-                  <button type="submit" class="btn btn-greenroots btn-lg">Register</button>
+                  <button
+                    type="submit"
+                    class="btn btn-greenroots btn-lg"
+                    :disabled="authStore.loading"
+                  >
+                    {{ authStore.loading ? 'Creating account...' : 'Register' }}
+                  </button>
                 </div>
 
                 <div v-if="registerError" class="alert alert-danger mt-3">
                   {{ registerError }}
                 </div>
                 <div v-if="registerSuccess" class="alert alert-success mt-3">
-                  ✅ Registration successful! Welcome, {{ registerForm.name }}!
+                  ✅ Registration successful! Welcome, {{ authStore.user?.name }}!
                 </div>
               </form>
             </div>
@@ -185,7 +223,7 @@
         </div>
 
         <div class="text-center text-muted small mt-4">
-          Authentication with Login/Register functionality (BR C.1)
+          Firebase Authentication: email/password + Google sign-in (BR C.1, D.1)
         </div>
       </div>
     </div>
@@ -195,16 +233,18 @@
 <script setup>
 import { ref, reactive } from 'vue'
 import { useAuthStore } from '../stores/auth'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { isValidEmail, isRequired } from '../utils/validators'
 
 const authStore = useAuthStore()
 const router = useRouter()
+const route = useRoute()
 
 const isLoginMode = ref(true)
 const loginError = ref('')
 const registerError = ref('')
 const registerSuccess = ref(false)
+const googleError = ref('')
 
 const loginForm = reactive({ email: '', password: '' })
 const loginErrors = reactive({ email: '', password: '' })
@@ -264,7 +304,23 @@ function validateRegister(field) {
   }
 }
 
-function handleLogin() {
+// After login go back to the page the guard redirected from, otherwise to the user's dashboard
+function goAfterLogin(user) {
+  const fallback = user.role === 'admin' ? '/admin-dashboard' : '/volunteer-dashboard'
+  router.push(route.query.redirect || fallback)
+}
+
+async function handleGoogleLogin() {
+  googleError.value = ''
+  const result = await authStore.loginWithGoogle()
+  if (result.success) {
+    goAfterLogin(result.user)
+  } else {
+    googleError.value = result.message
+  }
+}
+
+async function handleLogin() {
   validateLogin('email')
   validateLogin('password')
 
@@ -273,17 +329,17 @@ function handleLogin() {
     return
   }
 
-  const result = authStore.login(loginForm.email, loginForm.password)
+  const result = await authStore.login(loginForm.email, loginForm.password)
 
   if (result.success) {
     loginError.value = ''
-    router.push(result.user.role === 'admin' ? '/admin-dashboard' : '/volunteer-dashboard')
+    goAfterLogin(result.user)
   } else {
     loginError.value = result.message
   }
 }
 
-function handleRegister() {
+async function handleRegister() {
   validateRegister('name')
   validateRegister('email')
   validateRegister('password')
@@ -300,7 +356,11 @@ function handleRegister() {
     return
   }
 
-  const result = authStore.register(registerForm.name, registerForm.email, registerForm.password)
+  const result = await authStore.register(
+    registerForm.name,
+    registerForm.email,
+    registerForm.password,
+  )
 
   if (result.success) {
     registerError.value = ''
@@ -318,10 +378,35 @@ function handleRegister() {
   }
 }
 
-function handleLogout() {
-  authStore.logout()
+async function handleLogout() {
+  await authStore.logout()
   isLoginMode.value = true
   loginForm.email = ''
   loginForm.password = ''
 }
 </script>
+
+<style scoped>
+.google-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+}
+.google-btn:hover,
+.google-btn:focus-visible {
+  background: #f1f3f4;
+  color: #212529;
+}
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid #ced4da;
+}
+</style>

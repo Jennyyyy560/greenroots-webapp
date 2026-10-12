@@ -4,11 +4,11 @@
     <main>
       <router-view />
     </main>
-    <Footer />
+    <AppFooter />
   </div>
 </template>
 
 <script setup>
 import NavBar from './components/NavBar.vue'
-import Footer from './components/Footer.vue'
+import AppFooter from './components/AppFooter.vue'
 </script>

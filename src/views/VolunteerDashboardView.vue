@@ -76,23 +76,14 @@
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import { useRouter } from 'vue-router'
 
 const authStore = useAuthStore()
 const router = useRouter()
 
-onMounted(() => {
-  if (!authStore.isAuthenticated) {
-    router.push('/account')
-  } else if (authStore.user?.role !== 'volunteer') {
-    router.push('/admin-dashboard')
-  }
-})
-
-function handleLogout() {
-  authStore.logout()
+async function handleLogout() {
+  await authStore.logout()
   router.push('/account')
 }
 </script>

@@ -15,10 +15,13 @@
   "dependencies": {
     "bootstrap": "^5.3.8",
     "firebase": "^13.0.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.8",
     "mapbox-gl": "^3.32.0",
     "pinia": "^4.0.3",
     "vue": "^3.5.40",
-    "vue-router": "^4.6.4"
+    "vue-router": "^4.6.4",
+    "write-excel-file": "^4.1.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

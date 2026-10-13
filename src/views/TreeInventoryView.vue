@@ -27,6 +27,15 @@
           caption="Tree inventory"
           :default-sort="{ key: 'plantedDate', direction: 'desc' }"
         >
+          <!-- BR E.4: export the current (filtered + sorted) rows -->
+          <template #toolbar="{ filteredRows }">
+            <ExportMenu
+              :rows="filteredRows"
+              :columns="exportColumns"
+              title="Tree Inventory"
+              file-name="greenroots-tree-inventory"
+            />
+          </template>
           <template #cell-commonName="{ value, row }">
             <strong>{{ value }}</strong>
             <div class="small text-muted fst-italic">{{ row.species }}</div>
@@ -39,12 +48,12 @@
       </div>
     </div>
 
-    <p class="text-center text-muted small mt-4">Interactive table #1 (BR D.3)</p>
   </div>
 </template>
 
 <script setup>
 import DataTable from '../components/DataTable.vue'
+import ExportMenu from '../components/ExportMenu.vue'
 import { useFetchJson } from '../composables/useFetchJson'
 
 const { data: trees, loading, error } = useFetchJson('/data/trees.json')
@@ -58,6 +67,20 @@ const columns = [
   { key: 'heightM', label: 'Height', type: 'number' },
   { key: 'health', label: 'Health' },
   { key: 'plantedBy', label: 'Planted by' },
+]
+
+// Export uses its own column list: species gets its own column and dates are readable
+const formatDate = (value) => new Date(value).toLocaleDateString('en-AU')
+const exportColumns = [
+  { key: 'tag', label: 'Tag', width: 10 },
+  { key: 'commonName', label: 'Common name', width: 22 },
+  { key: 'species', label: 'Species', width: 26 },
+  { key: 'site', label: 'Site', width: 28 },
+  { key: 'suburb', label: 'Suburb', width: 14 },
+  { key: 'plantedDate', label: 'Planted', format: formatDate, width: 12 },
+  { key: 'heightM', label: 'Height (m)', excelValue: (v) => v, width: 11 },
+  { key: 'health', label: 'Health', width: 10 },
+  { key: 'plantedBy', label: 'Planted by', width: 18 },
 ]
 
 function healthClass(health) {

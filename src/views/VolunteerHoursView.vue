@@ -53,6 +53,15 @@
             caption="Volunteer hours"
             :default-sort="{ key: 'date', direction: 'desc' }"
           >
+            <!-- BR E.4: export the current (filtered + sorted) rows -->
+            <template #toolbar="{ filteredRows }">
+              <ExportMenu
+                :rows="filteredRows"
+                :columns="exportColumns"
+                title="Volunteer Hours"
+                file-name="greenroots-volunteer-hours"
+              />
+            </template>
             <template #cell-volunteer="{ value, row }">
               <strong>{{ value }}</strong>
               <div class="small text-muted">{{ row.email }}</div>
@@ -70,13 +79,13 @@
       </div>
     </template>
 
-    <p class="text-center text-muted small mt-4">Interactive table #2 (BR D.3)</p>
   </div>
 </template>
 
 <script setup>
 import { computed } from 'vue'
 import DataTable from '../components/DataTable.vue'
+import ExportMenu from '../components/ExportMenu.vue'
 import { useFetchJson } from '../composables/useFetchJson'
 
 const { data: records, loading, error } = useFetchJson('/data/volunteer-hours.json')
@@ -88,6 +97,16 @@ const columns = [
   { key: 'date', label: 'Date', type: 'date' },
   { key: 'hours', label: 'Hours', type: 'number' },
   { key: 'status', label: 'Status' },
+]
+
+const exportColumns = [
+  { key: 'volunteer', label: 'Volunteer', width: 18 },
+  { key: 'email', label: 'Email', width: 28 },
+  { key: 'activity', label: 'Activity', width: 28 },
+  { key: 'site', label: 'Site', width: 28 },
+  { key: 'date', label: 'Date', format: (v) => new Date(v).toLocaleDateString('en-AU'), width: 12 },
+  { key: 'hours', label: 'Hours', excelValue: (v) => v, width: 8 },
+  { key: 'status', label: 'Status', width: 10 },
 ]
 
 const totalHours = computed(() => records.value.reduce((sum, r) => sum + r.hours, 0))

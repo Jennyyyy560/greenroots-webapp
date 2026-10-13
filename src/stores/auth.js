@@ -11,6 +11,8 @@ import {
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore'
 import { auth, db, googleProvider } from '../firebase/config'
 
+// Map Firebase error codes to user-friendly messages.
+// Login errors share one message so attackers can't tell which emails are registered.
 function friendlyError(error) {
   const messages = {
     'auth/invalid-credential': 'Invalid email or password',
@@ -25,6 +27,7 @@ function friendlyError(error) {
   return messages[error?.code] || 'Something went wrong. Please try again.'
 }
 
+// Auth store (Pinia) backed by Firebase Authentication: email/password + Google sign-in.
 export const useAuthStore = defineStore('auth', () => {
   const user = ref(null)
   const isAuthenticated = ref(false)
@@ -35,6 +38,8 @@ export const useAuthStore = defineStore('auth', () => {
   const getIsAdmin = computed(() => userRole.value === 'admin')
   const getIsVolunteer = computed(() => userRole.value === 'volunteer')
 
+  // Read users/{uid} from Firestore; on first sign-in create it with role 'volunteer'.
+  // The role is never taken from the form, so nobody can register themselves as admin.
   async function loadProfile(firebaseUser, displayName) {
     const ref = doc(db, 'users', firebaseUser.uid)
     const snap = await getDoc(ref)
@@ -52,6 +57,7 @@ export const useAuthStore = defineStore('auth', () => {
     return profile
   }
 
+  // Normalise the role (e.g. 'Admin ' -> 'admin') so a typo in the database can't break access checks.
   function setUser(firebaseUser, profile) {
     const role = String(profile.role || '')
       .trim()
@@ -88,6 +94,7 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  // External authentication: Google sign-in through a Firebase popup.
   async function loginWithGoogle() {
     loading.value = true
     try {
@@ -123,6 +130,8 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   let readyPromise = null
+  // Called once in main.js. onAuthStateChanged restores the session after a page refresh;
+  // the Promise resolves on the first callback so route guards know the login state before rendering.
   function init() {
     if (readyPromise) return readyPromise
     readyPromise = new Promise((resolve) => {

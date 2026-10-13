@@ -14,6 +14,7 @@ const pinia = createPinia()
 
 app.use(pinia)
 
+// Load saved ratings from localStorage
 const ratingsStore = useRatingsStore()
 ratingsStore.initRatings()
 

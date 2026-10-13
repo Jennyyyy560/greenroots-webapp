@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 
+// Reusable composable: fetch a JSON file and expose reactive data / loading / error states.
 export function useFetchJson(url) {
   const data = ref([])
   const loading = ref(true)

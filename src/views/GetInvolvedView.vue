@@ -112,6 +112,7 @@ const errors = reactive({
 
 const success = ref(false)
 
+// Two validation types: required field + email format (runs on blur and on submit)
 function validateField(field) {
   success.value = false
 

@@ -1,5 +1,8 @@
+// Mapbox web service helpers for the Explore map.
+// Geocoding API = search for a place, Directions API = route, distance and travel time.
 const TOKEN = import.meta.env.VITE_MAPBOX_TOKEN
 
+// Bias search results towards Melbourne's west
 export const MELBOURNE_WEST = { lng: 144.83, lat: -37.78 }
 
 export async function searchPlaces(query) {
@@ -24,6 +27,7 @@ export async function searchPlaces(query) {
   }))
 }
 
+// profile: 'driving' | 'walking' | 'cycling'. Returns the route line (GeoJSON) plus trip info and steps.
 export async function getRoute(from, to, profile = 'driving') {
   const coords = `${from.lng},${from.lat};${to.lng},${to.lat}`
   const params = new URLSearchParams({
@@ -52,6 +56,7 @@ export async function getRoute(from, to, profile = 'driving') {
   }
 }
 
+// Straight-line distance between two points using the Haversine formula (Earth radius 6371 km)
 export function distanceKm(a, b) {
   const R = 6371
   const toRad = (deg) => (deg * Math.PI) / 180

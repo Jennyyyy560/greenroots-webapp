@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
+// Ratings store: keeps the running total and count per site so the average is cheap to compute.
+// Each user's own score is stored so they can change their rating instead of adding a second one.
 export const useRatingsStore = defineStore('ratings', () => {
   const ratings = ref({})
 
@@ -44,6 +46,7 @@ export const useRatingsStore = defineStore('ratings', () => {
     return ratings.value[siteId]?.userRatings?.[userId] ?? null
   }
 
+  // If the user already rated this site, remove their old score before adding the new one
   function submitRating(siteId, score, userId) {
     if (!ratings.value[siteId]) {
       ratings.value[siteId] = { total: 0, count: 0, userRatings: {} }

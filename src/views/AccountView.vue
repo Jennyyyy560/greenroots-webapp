@@ -279,6 +279,7 @@ const loginErrors = reactive({ email: '', password: '' })
 const registerForm = reactive({ name: '', email: '', password: '', confirmPassword: '' })
 const registerErrors = reactive({ name: '', email: '', password: '', confirmPassword: '' })
 
+// Validate one field at a time (called on blur) so errors appear as the user leaves each field
 function validateLogin(field) {
   if (field === 'email') {
     if (!isRequired(loginForm.email)) {
@@ -332,11 +333,13 @@ function validateRegister(field) {
 }
 
 // After login go back to the page the guard redirected from, otherwise to the user's dashboard
+// After login, return to the page the route guard redirected from; otherwise go to the user's dashboard
 function goAfterLogin(user) {
   const fallback = user.role === 'admin' ? '/admin-dashboard' : '/volunteer-dashboard'
   router.push(route.query.redirect || fallback)
 }
 
+// External authentication with Google
 async function handleGoogleLogin() {
   googleError.value = ''
   const result = await authStore.loginWithGoogle()

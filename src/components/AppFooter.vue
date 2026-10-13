@@ -3,11 +3,11 @@
     <div class="container">
       <div class="row align-items-center">
         <div class="col-md-6">
-          <h5 class="mb-1">🌿 GreenRoots Melbourne</h5>
-          <p class="text-muted small mb-0">Urban Greening, Tree-Planting &amp; Biodiversity</p>
+          <p class="h5 mb-1"><span aria-hidden="true">🌿</span> GreenRoots Melbourne</p>
+          <p class="footer-muted small mb-0">Urban Greening, Tree-Planting &amp; Biodiversity</p>
         </div>
         <div class="col-md-6 text-md-end">
-          <p class="small text-muted mb-0">
+          <p class="footer-muted small mb-0">
             &copy; 2026 GreenRoots Melbourne. All rights reserved.
           </p>
         </div>
@@ -17,3 +17,10 @@
 </template>
 
 <script setup></script>
+
+<style scoped>
+/* 85% white on #1b4332 = ~10:1 contrast (WCAG AA needs 4.5:1) */
+.footer-muted {
+  color: rgba(255, 255, 255, 0.85);
+}
+</style>

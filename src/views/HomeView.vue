@@ -18,7 +18,7 @@
         <div class="col-sm-6 col-md-4 mb-3">
           <div class="card hover-card h-100 border-0 shadow-sm">
             <div class="card-body">
-              <h2 class="text-greenroots">2,500+</h2>
+              <p class="h2 text-greenroots mb-1">2,500+</p>
               <p class="text-muted">Trees Planted</p>
             </div>
           </div>
@@ -26,7 +26,7 @@
         <div class="col-sm-6 col-md-4 mb-3">
           <div class="card hover-card h-100 border-0 shadow-sm">
             <div class="card-body">
-              <h2 class="text-greenroots">150+</h2>
+              <p class="h2 text-greenroots mb-1">150+</p>
               <p class="text-muted">Active Volunteers</p>
             </div>
           </div>
@@ -34,7 +34,7 @@
         <div class="col-sm-6 col-md-4 mb-3 mx-auto">
           <div class="card hover-card h-100 border-0 shadow-sm">
             <div class="card-body">
-              <h2 class="text-greenroots">12</h2>
+              <p class="h2 text-greenroots mb-1">12</p>
               <p class="text-muted">Greening Sites</p>
             </div>
           </div>

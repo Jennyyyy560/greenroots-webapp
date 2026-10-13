@@ -12,7 +12,7 @@
             <div class="d-flex align-items-center">
               <div style="font-size: 3rem; margin-right: 1rem">🌱</div>
               <div>
-                <h5 class="mb-0">Welcome, {{ authStore.user?.name }}!</h5>
+                <h2 class="h5 mb-0">Welcome, {{ authStore.user?.name }}!</h2>
                 <p class="text-muted small mb-0">Volunteer since 2026</p>
               </div>
             </div>
@@ -23,7 +23,7 @@
           <div class="col-md-6 mb-3">
             <div class="card shadow-sm border-0 h-100">
               <div class="card-body text-center">
-                <h3 class="text-greenroots">12</h3>
+                <p class="h3 text-greenroots mb-1">12</p>
                 <p class="text-muted mb-0">Events Attended</p>
               </div>
             </div>
@@ -31,7 +31,7 @@
           <div class="col-md-6 mb-3">
             <div class="card shadow-sm border-0 h-100">
               <div class="card-body text-center">
-                <h3 class="text-greenroots">86</h3>
+                <p class="h3 text-greenroots mb-1">86</p>
                 <p class="text-muted mb-0">Trees Planted</p>
               </div>
             </div>
@@ -40,7 +40,7 @@
 
         <div class="card shadow-sm border-0">
           <div class="card-header bg-greenroots text-white">
-            <h6 class="mb-0">Upcoming Events</h6>
+            <h2 class="h6 mb-0">Upcoming Events</h2>
           </div>
           <div class="card-body">
             <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
@@ -67,9 +67,6 @@
           </div>
         </div>
 
-        <div class="text-center text-muted small mt-4">
-          Role-based view: Volunteer Dashboard (BR C.2)
-        </div>
       </div>
     </div>
   </div>

@@ -1,5 +1,5 @@
 <template>
-  <nav class="navbar navbar-expand-lg navbar-dark bg-greenroots">
+  <nav class="navbar navbar-expand-lg navbar-dark bg-greenroots" aria-label="Main navigation">
     <div class="container">
       <router-link class="navbar-brand fw-bold" to="/"> 🌿 GreenRoots Melbourne </router-link>
 
@@ -66,11 +66,21 @@
 <style scoped>
 .navbar {
   position: relative;
+  /* Bootstrap's default 55% white links only reach 3.1:1 on our green.
+     90% white gives about 5.6:1, passing WCAG AA (4.5:1) */
+  --bs-navbar-color: rgba(255, 255, 255, 0.9);
+  --bs-navbar-hover-color: #d8f3dc;
+  --bs-navbar-active-color: #ffffff;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
 }
 .nav-link {
   font-weight: 500;
   padding: 0.5rem 1rem !important;
+}
+.nav-link:focus-visible {
+  outline: 3px solid #d8f3dc;
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 .nav-link:hover {
   color: #d8f3dc !important;

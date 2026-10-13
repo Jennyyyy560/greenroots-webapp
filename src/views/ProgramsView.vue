@@ -17,9 +17,9 @@
             <div class="text-center mb-3">
               <span style="font-size: 3rem">{{ program.icon }}</span>
             </div>
-            <h5 class="card-title text-greenroots text-center">
+            <h2 class="h5 card-title text-greenroots text-center">
               {{ program.title }}
-            </h5>
+            </h2>
             <p class="card-text text-muted">{{ program.description }}</p>
             <div class="d-flex justify-content-between align-items-center mt-3">
               <span class="badge bg-greenroots">{{ program.status }}</span>

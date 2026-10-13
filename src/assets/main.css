@@ -29,7 +29,8 @@ main {
 }
 
 .bg-greenroots-light {
-  background-color: #52b788;
+  /* darker than the original #52b788 so white badge text reaches 5.3:1 (WCAG AA) */
+  background-color: #237a4e;
 }
 
 .bg-greenroots-dark {
@@ -53,7 +54,11 @@ main {
 }
 
 .hero-section {
-  background: linear-gradient(135deg, #2d6a4f 0%, #52b788 100%);
+  background: linear-gradient(
+    135deg,
+    #2d6a4f 0%,
+    #237a4e 100%
+  ); /* both ends keep white text above 4.5:1 */
   color: white;
   padding: 4rem 0;
   border-radius: 0 0 2rem 2rem;
@@ -115,5 +120,55 @@ main {
 @media (min-width: 992px) and (max-width: 1200px) {
   .hero-section {
     padding: 3.5rem 0;
+  }
+}
+
+/* ===== Accessibility (BR E.3, WCAG 2.1 AA) ===== */
+
+/* Clear, consistent keyboard focus indicator on every interactive element (2.4.7 Focus Visible) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #2d6a4f;
+  outline-offset: 2px;
+}
+
+/* Bootstrap's default blue links (#0d6efd) are only 4.3:1 on our light grey page */
+:root {
+  --bs-link-color: #0a58ca;
+  --bs-link-color-rgb: 10, 88, 202;
+  --bs-link-hover-color: #084298;
+}
+.nav-pills .nav-link:not(.active) {
+  color: #0a58ca;
+}
+.btn-outline-danger {
+  --bs-btn-color: #b02a37;
+  --bs-btn-border-color: #b02a37;
+}
+.alert code {
+  color: inherit;
+  font-weight: 600;
+}
+
+/* Darker grey than Bootstrap's default so small muted text keeps 4.5:1 contrast */
+.text-muted {
+  color: #5c636a !important;
+}
+
+/* Respect users who ask the OS for less motion (2.3.3 Animation from Interactions) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .hover-card:hover {
+    transform: none;
   }
 }

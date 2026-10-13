@@ -9,7 +9,7 @@
       <div class="col-lg-8">
         <div class="card shadow-sm border-0">
           <div class="card-header bg-greenroots text-white">
-            <h5 class="mb-0">📧 Send us a message</h5>
+            <h2 class="h5 mb-0">📧 Send us a message</h2>
           </div>
           <div class="card-body">
             <form @submit.prevent="handleSubmit" novalidate>
@@ -23,10 +23,12 @@
                   type="text"
                   class="form-control"
                   :class="{ 'is-invalid': errors.name }"
+                  :aria-invalid="errors.name ? 'true' : null"
+                  :aria-describedby="errors.name ? 'contactName-error' : null"
                   placeholder="Enter your full name"
                   @blur="validateField('name')"
                 />
-                <div v-if="errors.name" class="invalid-feedback">
+                <div v-if="errors.name" id="contactName-error" class="invalid-feedback">
                   {{ errors.name }}
                 </div>
               </div>
@@ -41,10 +43,12 @@
                   type="email"
                   class="form-control"
                   :class="{ 'is-invalid': errors.email }"
+                  :aria-invalid="errors.email ? 'true' : null"
+                  :aria-describedby="errors.email ? 'contactEmail-error' : null"
                   placeholder="Enter your email address"
                   @blur="validateField('email')"
                 />
-                <div v-if="errors.email" class="invalid-feedback">
+                <div v-if="errors.email" id="contactEmail-error" class="invalid-feedback">
                   {{ errors.email }}
                 </div>
               </div>
@@ -69,11 +73,13 @@
                   v-model="form.message"
                   class="form-control"
                   :class="{ 'is-invalid': errors.message }"
+                  :aria-invalid="errors.message ? 'true' : null"
+                  :aria-describedby="errors.message ? 'contactMessage-error' : null"
                   rows="4"
                   placeholder="Tell us how we can help..."
                   @blur="validateField('message')"
                 ></textarea>
-                <div v-if="errors.message" class="invalid-feedback">
+                <div v-if="errors.message" id="contactMessage-error" class="invalid-feedback">
                   {{ errors.message }}
                 </div>
               </div>
@@ -82,16 +88,13 @@
                 <button type="submit" class="btn btn-greenroots btn-lg">Send Message</button>
               </div>
 
-              <div v-if="success" class="alert alert-success mt-3">
+              <div v-if="success" class="alert alert-success mt-3" role="status">
                 ✅ Thank you, {{ form.name }}! We'll respond to your enquiry within 2 business days.
               </div>
             </form>
           </div>
         </div>
 
-        <div class="text-center text-muted small mt-4">
-          Form implements input validations with 2 types: Required Field + Email Format (BR B.1)
-        </div>
       </div>
     </div>
   </div>

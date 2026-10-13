@@ -9,7 +9,7 @@
       <div class="col-lg-8">
         <div class="card shadow-sm border-0">
           <div class="card-header bg-greenroots text-white">
-            <h5 class="mb-0">🙋 Volunteer Sign-up</h5>
+            <h2 class="h5 mb-0">🙋 Volunteer Sign-up</h2>
           </div>
           <div class="card-body">
             <form @submit.prevent="handleSubmit" novalidate>
@@ -23,10 +23,12 @@
                   type="text"
                   class="form-control"
                   :class="{ 'is-invalid': errors.name }"
+                  :aria-invalid="errors.name ? 'true' : null"
+                  :aria-describedby="errors.name ? 'volunteerName-error' : null"
                   placeholder="Enter your full name"
                   @blur="validateField('name')"
                 />
-                <div v-if="errors.name" class="invalid-feedback">
+                <div v-if="errors.name" id="volunteerName-error" class="invalid-feedback">
                   {{ errors.name }}
                 </div>
               </div>
@@ -41,10 +43,12 @@
                   type="email"
                   class="form-control"
                   :class="{ 'is-invalid': errors.email }"
+                  :aria-invalid="errors.email ? 'true' : null"
+                  :aria-describedby="errors.email ? 'volunteerEmail-error' : null"
                   placeholder="Enter your email address"
                   @blur="validateField('email')"
                 />
-                <div v-if="errors.email" class="invalid-feedback">
+                <div v-if="errors.email" id="volunteerEmail-error" class="invalid-feedback">
                   {{ errors.email }}
                 </div>
               </div>
@@ -79,16 +83,13 @@
                 </button>
               </div>
 
-              <div v-if="success" class="alert alert-success mt-3">
+              <div v-if="success" class="alert alert-success mt-3" role="status">
                 ✅ Thank you for signing up, {{ form.name }}! We'll be in touch soon.
               </div>
             </form>
           </div>
         </div>
 
-        <div class="text-center text-muted small mt-4">
-          Form implements input validations with 2 types: Required Field + Email Format (BR B.1)
-        </div>
       </div>
     </div>
   </div>

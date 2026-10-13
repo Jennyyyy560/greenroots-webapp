@@ -7,7 +7,7 @@
         <div v-if="authStore.isAuthenticated" class="card shadow-sm border-0">
           <div class="card-body text-center py-5">
             <div style="font-size: 4rem; margin-bottom: 1rem">👋</div>
-            <h4>Welcome back, {{ authStore.user?.name }}!</h4>
+            <h2 class="h4">Welcome back, {{ authStore.user?.name }}!</h2>
             <p class="text-muted">
               You are logged in as
               <span class="badge bg-greenroots">{{ authStore.user?.role }}</span>
@@ -80,7 +80,7 @@
 
           <div v-if="isLoginMode" class="card shadow-sm border-0">
             <div class="card-body">
-              <h5 class="card-title text-center mb-4">Login to your account</h5>
+              <h2 class="h5 card-title text-center mb-4">Login to your account</h2>
               <form @submit.prevent="handleLogin" novalidate>
                 <div class="mb-3">
                   <label for="loginEmail" class="form-label fw-bold">Email</label>
@@ -90,10 +90,12 @@
                     type="email"
                     class="form-control"
                     :class="{ 'is-invalid': loginErrors.email }"
+                    :aria-invalid="loginErrors.email ? 'true' : null"
+                    :aria-describedby="loginErrors.email ? 'loginEmail-error' : null"
                     placeholder="Enter your email"
                     @blur="validateLogin('email')"
                   />
-                  <div v-if="loginErrors.email" class="invalid-feedback">
+                  <div v-if="loginErrors.email" id="loginEmail-error" class="invalid-feedback">
                     {{ loginErrors.email }}
                   </div>
                 </div>
@@ -106,10 +108,16 @@
                     type="password"
                     class="form-control"
                     :class="{ 'is-invalid': loginErrors.password }"
+                    :aria-invalid="loginErrors.password ? 'true' : null"
+                    :aria-describedby="loginErrors.password ? 'loginPassword-error' : null"
                     placeholder="Enter your password"
                     @blur="validateLogin('password')"
                   />
-                  <div v-if="loginErrors.password" class="invalid-feedback">
+                  <div
+                    v-if="loginErrors.password"
+                    id="loginPassword-error"
+                    class="invalid-feedback"
+                  >
                     {{ loginErrors.password }}
                   </div>
                 </div>
@@ -124,7 +132,7 @@
                   </button>
                 </div>
 
-                <div v-if="loginError" class="alert alert-danger mt-3">
+                <div v-if="loginError" class="alert alert-danger mt-3" role="alert">
                   {{ loginError }}
                 </div>
               </form>
@@ -133,7 +141,7 @@
 
           <div v-else class="card shadow-sm border-0">
             <div class="card-body">
-              <h5 class="card-title text-center mb-4">Create an account</h5>
+              <h2 class="h5 card-title text-center mb-4">Create an account</h2>
               <form @submit.prevent="handleRegister" novalidate>
                 <div class="mb-3">
                   <label for="registerName" class="form-label fw-bold">Full Name</label>
@@ -143,10 +151,12 @@
                     type="text"
                     class="form-control"
                     :class="{ 'is-invalid': registerErrors.name }"
+                    :aria-invalid="registerErrors.name ? 'true' : null"
+                    :aria-describedby="registerErrors.name ? 'registerName-error' : null"
                     placeholder="Enter your full name"
                     @blur="validateRegister('name')"
                   />
-                  <div v-if="registerErrors.name" class="invalid-feedback">
+                  <div v-if="registerErrors.name" id="registerName-error" class="invalid-feedback">
                     {{ registerErrors.name }}
                   </div>
                 </div>
@@ -159,10 +169,16 @@
                     type="email"
                     class="form-control"
                     :class="{ 'is-invalid': registerErrors.email }"
+                    :aria-invalid="registerErrors.email ? 'true' : null"
+                    :aria-describedby="registerErrors.email ? 'registerEmail-error' : null"
                     placeholder="Enter your email"
                     @blur="validateRegister('email')"
                   />
-                  <div v-if="registerErrors.email" class="invalid-feedback">
+                  <div
+                    v-if="registerErrors.email"
+                    id="registerEmail-error"
+                    class="invalid-feedback"
+                  >
                     {{ registerErrors.email }}
                   </div>
                 </div>
@@ -175,10 +191,16 @@
                     type="password"
                     class="form-control"
                     :class="{ 'is-invalid': registerErrors.password }"
+                    :aria-invalid="registerErrors.password ? 'true' : null"
+                    :aria-describedby="registerErrors.password ? 'registerPassword-error' : null"
                     placeholder="Enter your password (min 6 characters)"
                     @blur="validateRegister('password')"
                   />
-                  <div v-if="registerErrors.password" class="invalid-feedback">
+                  <div
+                    v-if="registerErrors.password"
+                    id="registerPassword-error"
+                    class="invalid-feedback"
+                  >
                     {{ registerErrors.password }}
                   </div>
                 </div>
@@ -193,10 +215,18 @@
                     type="password"
                     class="form-control"
                     :class="{ 'is-invalid': registerErrors.confirmPassword }"
+                    :aria-invalid="registerErrors.confirmPassword ? 'true' : null"
+                    :aria-describedby="
+                      registerErrors.confirmPassword ? 'registerConfirmPassword-error' : null
+                    "
                     placeholder="Confirm your password"
                     @blur="validateRegister('confirmPassword')"
                   />
-                  <div v-if="registerErrors.confirmPassword" class="invalid-feedback">
+                  <div
+                    v-if="registerErrors.confirmPassword"
+                    id="registerConfirmPassword-error"
+                    class="invalid-feedback"
+                  >
                     {{ registerErrors.confirmPassword }}
                   </div>
                 </div>
@@ -211,10 +241,10 @@
                   </button>
                 </div>
 
-                <div v-if="registerError" class="alert alert-danger mt-3">
+                <div v-if="registerError" class="alert alert-danger mt-3" role="alert">
                   {{ registerError }}
                 </div>
-                <div v-if="registerSuccess" class="alert alert-success mt-3">
+                <div v-if="registerSuccess" class="alert alert-success mt-3" role="status">
                   ✅ Registration successful! Welcome, {{ authStore.user?.name }}!
                 </div>
               </form>
@@ -222,9 +252,6 @@
           </div>
         </div>
 
-        <div class="text-center text-muted small mt-4">
-          Firebase Authentication: email/password + Google sign-in (BR C.1, D.1)
-        </div>
       </div>
     </div>
   </div>

@@ -1,21 +1,47 @@
 <template>
   <div class="star-rating">
-    <div class="stars">
+    <!-- Clickable: real <button>s so keyboard users can Tab to a star and press Enter (BR E.3) -->
+    <div
+      v-if="clickable"
+      class="stars"
+      role="group"
+      :aria-label="`Rate ${siteName || 'this green space'}`"
+    >
+      <button
+        v-for="star in 5"
+        :key="star"
+        type="button"
+        class="star star-btn"
+        :class="{
+          'star-filled': star <= hoverValue || (star <= localRating && hoverValue === 0),
+          'star-hover': star <= hoverValue,
+        }"
+        :aria-label="`${star} out of 5 stars`"
+        :aria-pressed="star === localRating ? 'true' : 'false'"
+        @mouseenter="hoverValue = star"
+        @mouseleave="hoverValue = 0"
+        @focus="hoverValue = star"
+        @blur="hoverValue = 0"
+        @click="handleStarClick(star)"
+      >
+        <span aria-hidden="true">★</span>
+      </button>
+    </div>
+    <!-- Read-only: one image with a text alternative instead of five unlabeled characters -->
+    <div
+      v-else
+      class="stars"
+      role="img"
+      :aria-label="average ? `Average rating ${average} out of 5` : 'Not rated yet'"
+    >
       <span
         v-for="star in 5"
         :key="star"
         class="star"
-        :class="{
-          'star-filled': star <= hoverValue || (star <= localRating && hoverValue === 0),
-          'star-hover': star <= hoverValue,
-          clickable: clickable,
-        }"
-        @mouseenter="clickable && (hoverValue = star)"
-        @mouseleave="clickable && (hoverValue = 0)"
-        @click="clickable && handleStarClick(star)"
+        :class="{ 'star-filled': average && star <= Math.round(average) }"
+        aria-hidden="true"
+        >★</span
       >
-        ★
-      </span>
     </div>
 
     <div v-if="average && !hideAverage" class="rating-info">
@@ -60,6 +86,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  siteName: {
+    type: String,
+    default: '',
+  },
   hideUserRating: {
     type: Boolean,
     default: false,
@@ -100,7 +130,8 @@ function handleStarClick(star) {
 
 .star {
   font-size: 1.5rem;
-  color: #ddd;
+  /* empty stars need 3:1 contrast as a graphical control (WCAG 1.4.11) */
+  color: #8a8f94;
   transition: all 0.15s ease;
   line-height: 1;
 }
@@ -114,8 +145,16 @@ function handleStarClick(star) {
   transform: scale(1.1);
 }
 
-.clickable {
+.star-btn {
+  background: none;
+  border: none;
+  padding: 0 1px;
   cursor: pointer;
+  border-radius: 4px;
+}
+.star-btn:focus-visible {
+  outline: 3px solid #2d6a4f;
+  outline-offset: 1px;
 }
 
 .rating-info {
@@ -131,17 +170,17 @@ function handleStarClick(star) {
 }
 
 .count {
-  color: #888;
+  color: #6c757d;
 }
 
 .no-ratings {
-  color: #bbb;
+  color: #6c757d;
   font-style: italic;
   font-size: 0.8rem;
 }
 
 .user-rating {
   font-size: 0.75rem;
-  color: #888;
+  color: #6c757d;
 }
 </style>

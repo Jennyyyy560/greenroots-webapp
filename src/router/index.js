@@ -12,37 +12,42 @@ import AdminDashboardView from '../views/AdminDashboardView.vue'
 import VolunteerDashboardView from '../views/VolunteerDashboardView.vue'
 
 const routes = [
-  { path: '/', name: 'Home', component: HomeView },
-  { path: '/about', name: 'About', component: AboutView },
-  { path: '/programs', name: 'Programs', component: ProgramsView },
-  { path: '/get-involved', name: 'GetInvolved', component: GetInvolvedView },
-  { path: '/explore', name: 'Explore', component: ExploreView },
-  { path: '/resources', name: 'Resources', component: ResourcesView },
-  { path: '/account', name: 'Account', component: AccountView },
-  { path: '/contact', name: 'Contact', component: ContactView },
+  { path: '/', name: 'Home', component: HomeView, meta: { title: 'Home' } },
+  { path: '/about', name: 'About', component: AboutView, meta: { title: 'About' } },
+  { path: '/programs', name: 'Programs', component: ProgramsView, meta: { title: 'Programs' } },
+  {
+    path: '/get-involved',
+    name: 'GetInvolved',
+    component: GetInvolvedView,
+    meta: { title: 'Get Involved' },
+  },
+  { path: '/explore', name: 'Explore', component: ExploreView, meta: { title: 'Explore & Map' } },
+  { path: '/resources', name: 'Resources', component: ResourcesView, meta: { title: 'Resources' } },
+  { path: '/account', name: 'Account', component: AccountView, meta: { title: 'My Account' } },
+  { path: '/contact', name: 'Contact', component: ContactView, meta: { title: 'Contact' } },
   {
     path: '/volunteer-dashboard',
     name: 'VolunteerDashboard',
     component: VolunteerDashboardView,
-    meta: { requiresAuth: true, role: 'volunteer' },
+    meta: { title: 'Volunteer Dashboard', requiresAuth: true, role: 'volunteer' },
   },
   {
     path: '/admin-dashboard',
     name: 'AdminDashboard',
     component: AdminDashboardView,
-    meta: { requiresAuth: true, role: 'admin' },
+    meta: { title: 'Admin Dashboard', requiresAuth: true, role: 'admin' },
   },
   {
     path: '/admin/tree-inventory',
     name: 'TreeInventory',
     component: () => import('../views/TreeInventoryView.vue'),
-    meta: { requiresAuth: true, role: 'admin' },
+    meta: { title: 'Tree Inventory', requiresAuth: true, role: 'admin' },
   },
   {
     path: '/admin/volunteer-hours',
     name: 'VolunteerHours',
     component: () => import('../views/VolunteerHoursView.vue'),
-    meta: { requiresAuth: true, role: 'admin' },
+    meta: { title: 'Volunteer Hours', requiresAuth: true, role: 'admin' },
   },
 ]
 
@@ -65,6 +70,13 @@ router.beforeEach((to) => {
     if (authStore.userRole === 'volunteer') return { name: 'VolunteerDashboard' }
     return { name: 'Home' }
   }
+})
+
+// Every page gets its own <title>, e.g. "Tree Inventory | GreenRoots Melbourne"
+router.afterEach((to) => {
+  document.title = to.meta.title
+    ? `${to.meta.title} | GreenRoots Melbourne`
+    : 'GreenRoots Melbourne'
 })
 
 export default router

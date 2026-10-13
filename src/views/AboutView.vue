@@ -6,7 +6,7 @@
       <div class="col-lg-8">
         <div class="card shadow-sm border-0 mb-4">
           <div class="card-body">
-            <h5 class="text-greenroots">Our Story</h5>
+            <h2 class="h5 text-greenroots">Our Story</h2>
             <p class="text-muted">
               GreenRoots Melbourne started as a small group of residents planting trees along a
               single street in Sunshine. Today we run tree-planting days, biodiversity monitoring,
@@ -18,7 +18,7 @@
 
         <div class="card shadow-sm border-0">
           <div class="card-body">
-            <h5 class="text-greenroots">Our Team</h5>
+            <h2 class="h5 text-greenroots">Our Team</h2>
             <p class="text-muted">
               We're a small team of program coordinators and a large network of regular volunteers.
               Our coordinators manage planting sites and community events; our volunteers are the

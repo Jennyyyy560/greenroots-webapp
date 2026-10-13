@@ -6,7 +6,9 @@
     "type": "Community Garden",
     "description": "Native plants, fruit trees and weekly working bees.",
     "treesPlanted": 85,
-    "volunteers": 42
+    "volunteers": 42,
+    "lat": -37.788,
+    "lng": 144.832
   },
   {
     "id": 2,
@@ -15,7 +17,9 @@
     "type": "Wetland Reserve",
     "description": "Restored wetland supporting native birds and wildlife.",
     "treesPlanted": 120,
-    "volunteers": 28
+    "volunteers": 28,
+    "lat": -37.779,
+    "lng": 144.86
   },
   {
     "id": 3,
@@ -24,7 +28,9 @@
     "type": "Urban Forest",
     "description": "A new forest corridor connecting local parks.",
     "treesPlanted": 210,
-    "volunteers": 56
+    "volunteers": 56,
+    "lat": -37.745,
+    "lng": 144.8
   },
   {
     "id": 4,
@@ -33,7 +39,9 @@
     "type": "Nature Reserve",
     "description": "A 5-hectare reserve home to kangaroos and native birds.",
     "treesPlanted": 340,
-    "volunteers": 31
+    "volunteers": 31,
+    "lat": -37.772,
+    "lng": 144.77
   },
   {
     "id": 5,
@@ -42,7 +50,9 @@
     "type": "Orchard",
     "description": "Heritage fruit trees, open to all residents.",
     "treesPlanted": 45,
-    "volunteers": 19
+    "volunteers": 19,
+    "lat": -37.787,
+    "lng": 144.855
   },
   {
     "id": 6,
@@ -51,6 +61,8 @@
     "type": "Green Corridor",
     "description": "Linking Sunshine Park to the Maribyrnong River.",
     "treesPlanted": 175,
-    "volunteers": 34
+    "volunteers": 34,
+    "lat": -37.782,
+    "lng": 144.843
   }
 ]

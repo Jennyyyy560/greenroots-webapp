@@ -123,9 +123,6 @@
           </div>
         </div>
 
-        <div class="text-center text-muted small mt-4">
-          Role-based view: Admin Dashboard (BR C.2) · Server-side logic via Cloud Functions (BR E.1)
-        </div>
       </div>
     </div>
   </div>
@@ -153,6 +150,8 @@ const statCards = computed(() => [
   { label: 'Google Sign-ins', value: stats.value?.googleSignIns ?? '—' },
 ])
 
+// Calls the getImpactStats Cloud Function. Statistics are computed on the server,
+// so the browser never downloads other users' personal data.
 async function loadStats() {
   statsLoading.value = true
   statsError.value = ''
@@ -173,6 +172,8 @@ const roleSaving = ref(false)
 const roleFormError = ref('')
 const roleMessage = ref('')
 
+// Calls the setUserRole Cloud Function. Roles can only change on the server because
+// Firestore rules stop users from editing the 'role' field themselves.
 async function handleRoleChange() {
   roleMessage.value = ''
   roleFormError.value = ''

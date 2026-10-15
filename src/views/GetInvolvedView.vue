@@ -2,14 +2,15 @@
   <div class="container py-5">
     <h1 class="text-center text-greenroots mb-4">Get Involved</h1>
     <p class="text-center text-muted mb-5">
-      Volunteer with us to support urban greening in Melbourne's west.
+      Volunteer with us to support urban greening in Melbourne's west. After signing up you will
+      receive a confirmation email with your registration PDF attached.
     </p>
 
     <div class="row justify-content-center">
       <div class="col-lg-8">
         <div class="card shadow-sm border-0">
           <div class="card-header bg-greenroots text-white">
-            <h2 class="h5 mb-0">🙋 Volunteer Sign-up</h2>
+            <h2 class="h5 mb-0"><span aria-hidden="true">🙋</span> Volunteer Sign-up</h2>
           </div>
           <div class="card-body">
             <form @submit.prevent="handleSubmit" novalidate>
@@ -78,13 +79,23 @@
               </div>
 
               <div class="d-grid">
-                <button type="submit" class="btn btn-greenroots btn-lg">
-                  Sign Up to Volunteer
+                <button type="submit" class="btn btn-greenroots btn-lg" :disabled="sending">
+                  {{ sending ? 'Sending confirmation...' : 'Sign Up to Volunteer' }}
                 </button>
               </div>
 
               <div v-if="success" class="alert alert-success mt-3" role="status">
-                ✅ Thank you for signing up, {{ form.name }}! We'll be in touch soon.
+                ✅ Thank you for signing up, {{ submittedName }}! A confirmation email with your
+                registration PDF (reference <strong>{{ reference }}</strong>) has been sent to
+                {{ submittedEmail }}.
+                <div class="mt-2">
+                  <a :href="pdfUrl" :download="`${reference}.pdf`" class="alert-link">
+                    Download a copy of the PDF
+                  </a>
+                </div>
+              </div>
+              <div v-if="sendError" class="alert alert-danger mt-3" role="alert">
+                {{ sendError }}
               </div>
             </form>
           </div>
@@ -97,6 +108,8 @@
 
 <script setup>
 import { ref, reactive } from 'vue'
+import { sendConfirmationEmail } from '../utils/email'
+import { sanitizeText } from '../utils/validators'
 
 const form = reactive({
   name: '',
@@ -111,6 +124,12 @@ const errors = reactive({
 })
 
 const success = ref(false)
+const sending = ref(false)
+const sendError = ref('')
+const reference = ref('')
+const pdfUrl = ref('')
+const submittedName = ref('')
+const submittedEmail = ref('')
 
 // Two validation types: required field + email format (runs on blur and on submit)
 function validateField(field) {
@@ -138,15 +157,39 @@ function validateField(field) {
   }
 }
 
-function handleSubmit() {
+// Validate, then send the confirmation email with the PDF attached
+async function handleSubmit() {
   validateField('name')
   validateField('email')
+  sendError.value = ''
 
-  if (!errors.name && !errors.email) {
-    success.value = true
-    console.log('Volunteer form submitted:', form)
-  } else {
+  if (errors.name || errors.email) {
     success.value = false
+    return
+  }
+
+  sending.value = true
+  try {
+    // Clean text input before it is placed in the email and PDF
+    const volunteer = {
+      name: sanitizeText(form.name),
+      email: form.email.trim(),
+      phone: sanitizeText(form.phone),
+      location: form.location,
+    }
+    const result = await sendConfirmationEmail(volunteer)
+    reference.value = result.reference
+    pdfUrl.value = result.pdf
+    submittedName.value = volunteer.name
+    submittedEmail.value = volunteer.email
+    success.value = true
+    Object.assign(form, { name: '', email: '', phone: '', location: '' })
+  } catch (error) {
+    console.error('Email failed:', error)
+    sendError.value = 'Sorry, we could not send your confirmation email. Please try again later.'
+    success.value = false
+  } finally {
+    sending.value = false
   }
 }
 </script>

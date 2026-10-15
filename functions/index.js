@@ -2,12 +2,15 @@
 // Serverless back-end logic that should NOT run in the browser:
 //   1. getImpactStats  – admin-only aggregate statistics computed on the server
 //   2. setUserRole     – admin-only role change (the client can never set its own role)
-// The email functions for BR D.2 / F.1 Bulk Email will be added to this file later.
+// Email with attachment (BR D.2) is handled separately by sendVolunteerConfirmation below.
 import { initializeApp } from 'firebase-admin/app'
 import { getFirestore, Timestamp } from 'firebase-admin/firestore'
 import { setGlobalOptions } from 'firebase-functions/v2'
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
 import { logger } from 'firebase-functions'
+import { defineSecret } from 'firebase-functions/params'
+import nodemailer from 'nodemailer'
+import PDFDocument from 'pdfkit'
 
 initializeApp()
 const db = getFirestore()
@@ -71,7 +74,9 @@ export const getImpactStats = onCall(async (request) => {
 export const setUserRole = onCall(async (request) => {
   await assertAdmin(request)
 
-  const email = String(request.data?.email || '').trim().toLowerCase()
+  const email = String(request.data?.email || '')
+    .trim()
+    .toLowerCase()
   const role = request.data?.role
 
   if (!email || !VALID_ROLES.includes(role)) {
@@ -92,3 +97,133 @@ export const setUserRole = onCall(async (request) => {
   logger.info('Role changed', { by: request.auth.uid, target: target.id, role })
   return { success: true, email, role }
 })
+
+// =====================================================================
+// BR D.2 — Email with attachment
+// =====================================================================
+
+// Gmail address + App Password live in Google Secret Manager, never in the code or GitHub.
+// Set them once with: firebase functions:secrets:set GMAIL_USER / GMAIL_APP_PASSWORD
+const GMAIL_USER = defineSecret('GMAIL_USER')
+const GMAIL_APP_PASSWORD = defineSecret('GMAIL_APP_PASSWORD')
+
+const LOCATIONS = ['', 'Sunshine', 'Braybrook', 'St Albans', 'Deer Park']
+const EMAIL_PATTERN = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
+
+// Remove HTML tags and limit length (the values go into an email and a PDF)
+function clean(value, max = 100) {
+  return String(value ?? '')
+    .replace(/<[^>]*>/g, '')
+    .trim()
+    .slice(0, max)
+}
+
+// Build the confirmation PDF on the server and return it as a Buffer.
+// Generating it here (not in the browser) means callers can only send OUR PDF,
+// so the function cannot be abused to email arbitrary files to people.
+function buildConfirmationPdf(volunteer, reference) {
+  return new Promise((resolve, reject) => {
+    const doc = new PDFDocument({ size: 'A4', margin: 50 })
+    const chunks = []
+    doc.on('data', (chunk) => chunks.push(chunk))
+    doc.on('end', () => resolve(Buffer.concat(chunks)))
+    doc.on('error', reject)
+
+    doc.rect(0, 0, doc.page.width, 80).fill('#2d6a4f')
+    doc.fillColor('#ffffff').fontSize(22).text('GreenRoots Melbourne', 50, 30)
+
+    doc.fillColor('#1b4332').fontSize(16).text('Volunteer Registration Confirmation', 50, 120)
+    doc.moveDown()
+
+    const rows = [
+      ['Reference', reference],
+      ['Name', volunteer.name],
+      ['Email', volunteer.email],
+      ['Phone', volunteer.phone || 'Not provided'],
+      ['Preferred location', volunteer.location || 'Any'],
+      ['Registered on', new Date().toLocaleString('en-AU', { timeZone: 'Australia/Melbourne' })],
+    ]
+    doc.fillColor('#222222').fontSize(11)
+    rows.forEach(([label, value]) => {
+      doc.font('Helvetica-Bold').text(`${label}: `, { continued: true })
+      doc.font('Helvetica').text(String(value))
+      doc.moveDown(0.4)
+    })
+
+    doc.moveDown()
+    doc
+      .fontSize(10)
+      .fillColor('#555555')
+      .text(
+        'Please bring this confirmation to your first planting day. Gloves and tools are provided.',
+      )
+    doc.end()
+  })
+}
+
+/**
+ * sendVolunteerConfirmation — callable (public: visitors do not need an account)
+ * data: { name, email, phone?, location? }
+ * 1. validates the input on the server (never trust the browser)
+ * 2. saves the sign-up to Firestore
+ * 3. builds a PDF and emails it to the volunteer as an attachment via Gmail SMTP
+ */
+export const sendVolunteerConfirmation = onCall(
+  { secrets: [GMAIL_USER, GMAIL_APP_PASSWORD] },
+  async (request) => {
+    const volunteer = {
+      name: clean(request.data?.name),
+      email: clean(request.data?.email, 254).toLowerCase(),
+      phone: clean(request.data?.phone, 30),
+      location: clean(request.data?.location, 30),
+    }
+
+    if (!volunteer.name) throw new HttpsError('invalid-argument', 'Name is required.')
+    if (!EMAIL_PATTERN.test(volunteer.email)) {
+      throw new HttpsError('invalid-argument', 'A valid email address is required.')
+    }
+    if (!LOCATIONS.includes(volunteer.location)) {
+      throw new HttpsError('invalid-argument', 'Unknown location.')
+    }
+
+    const reference = 'GR-' + Math.random().toString(36).slice(2, 8).toUpperCase()
+    const pdf = await buildConfirmationPdf(volunteer, reference)
+
+    await db
+      .collection('volunteerSignups')
+      .doc(reference)
+      .set({
+        ...volunteer,
+        reference,
+        createdAt: Timestamp.now(),
+      })
+
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: { user: GMAIL_USER.value(), pass: GMAIL_APP_PASSWORD.value() },
+    })
+
+    await transporter.sendMail({
+      from: `"GreenRoots Melbourne" <${GMAIL_USER.value()}>`,
+      to: volunteer.email,
+      subject: `Your GreenRoots volunteer registration (${reference})`,
+      text:
+        `Hi ${volunteer.name},\n\n` +
+        'Thank you for signing up to volunteer with GreenRoots Melbourne!\n' +
+        `Preferred location: ${volunteer.location || 'Any'}\n` +
+        `Reference: ${reference}\n\n` +
+        'Your registration confirmation is attached as a PDF.\n\nGreenRoots Melbourne',
+      attachments: [
+        {
+          filename: `GreenRoots-Registration-${reference}.pdf`,
+          content: pdf,
+          contentType: 'application/pdf',
+        },
+      ],
+    })
+
+    logger.info('Volunteer confirmation sent', { reference })
+    // Return the PDF too, so the page can offer a download link
+    return { reference, pdfBase64: pdf.toString('base64') }
+  },
+)

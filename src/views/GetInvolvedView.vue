@@ -79,10 +79,19 @@
               </div>
 
               <div class="d-grid">
-                <button type="submit" class="btn btn-greenroots btn-lg" :disabled="sending">
+                <button
+                  type="submit"
+                  class="btn btn-greenroots btn-lg"
+                  :disabled="sending || !isOnline"
+                >
                   {{ sending ? 'Sending confirmation...' : 'Sign Up to Volunteer' }}
                 </button>
               </div>
+
+              <p v-if="!isOnline" class="small text-muted mt-2 mb-0">
+                Sign-up needs an internet connection. Your details stay in the form until you're
+                back online.
+              </p>
 
               <div v-if="success" class="alert alert-success mt-3" role="status">
                 ✅ Thank you for signing up, {{ submittedName }}! A confirmation email with your
@@ -118,6 +127,7 @@ import { ref, reactive } from 'vue'
 import { sendConfirmationEmail } from '../utils/email'
 import { sanitizeText } from '../utils/validators'
 import BookingCalendar from '../components/BookingCalendar.vue'
+import { useOnlineStatus } from '../composables/useOnlineStatus'
 
 const form = reactive({
   name: '',
@@ -131,6 +141,7 @@ const errors = reactive({
   email: '',
 })
 
+const { isOnline } = useOnlineStatus()
 const success = ref(false)
 const sending = ref(false)
 const sendError = ref('')

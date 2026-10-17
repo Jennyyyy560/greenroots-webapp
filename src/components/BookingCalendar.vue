@@ -9,7 +9,10 @@
         each session has a limited number of spots.
       </p>
 
-      <p v-if="loadError" class="alert alert-warning small" role="alert">{{ loadError }}</p>
+      <p v-if="!isOnline" class="alert alert-warning small">
+        You're offline. Booking and cancelling are paused until you reconnect.
+      </p>
+      <p v-else-if="loadError" class="alert alert-warning small" role="alert">{{ loadError }}</p>
 
       <!-- Signed-in users see their upcoming bookings first -->
       <div v-if="myBookings.length" class="my-bookings p-3 rounded mb-3">
@@ -126,7 +129,7 @@
                     v-if="s.status === 'booked'"
                     type="button"
                     class="btn btn-sm btn-outline-danger"
-                    :disabled="busyId === s.id"
+                    :disabled="busyId === s.id || !isOnline"
                     @click="cancel(s)"
                   >
                     {{ busyId === s.id ? 'Cancelling…' : 'Cancel booking' }}
@@ -143,7 +146,7 @@
                     v-else-if="s.status === 'open'"
                     type="button"
                     class="btn btn-sm btn-greenroots"
-                    :disabled="busyId === s.id"
+                    :disabled="busyId === s.id || !isOnline"
                     @click="book(s)"
                   >
                     {{ busyId === s.id ? 'Booking…' : 'Book this session' }}
@@ -167,10 +170,11 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { fetchSessions, bookSession, cancelBooking } from '../utils/booking'
+import { useOnlineStatus } from '../composables/useOnlineStatus'
 
 const WEEKDAYS = [
   { short: 'Mon', long: 'Monday' },
@@ -191,6 +195,7 @@ const STATUS = {
 }
 
 const authStore = useAuthStore()
+const { isOnline } = useOnlineStatus()
 const router = useRouter()
 
 const sessions = ref([])
@@ -324,6 +329,11 @@ function goToSignIn() {
 }
 
 onMounted(load)
+
+// Refresh spots automatically when the connection comes back
+watch(isOnline, (online) => {
+  if (online) load({ keepView: true })
+})
 </script>
 
 <style scoped>

@@ -11,6 +11,9 @@ import { logger } from 'firebase-functions'
 import { defineSecret } from 'firebase-functions/params'
 import nodemailer from 'nodemailer'
 import PDFDocument from 'pdfkit'
+import { SESSIONS } from './sessions.js'
+import { melbourneNow, hasStarted, findClash, sessionStatus } from './booking.js'
+import { Buffer } from 'node:buffer'
 
 initializeApp()
 const db = getFirestore()
@@ -98,9 +101,7 @@ export const setUserRole = onCall(async (request) => {
   return { success: true, email, role }
 })
 
-// =====================================================================
 // BR D.2 — Email with attachment
-// =====================================================================
 
 // Gmail address + App Password live in Google Secret Manager, never in the code or GitHub.
 // Set them once with: firebase functions:secrets:set GMAIL_USER / GMAIL_APP_PASSWORD
@@ -227,3 +228,130 @@ export const sendVolunteerConfirmation = onCall(
     return { reference, pdfBase64: pdf.toString('base64') }
   },
 )
+
+// BR F.1 — Booking calendar with conflict detection
+// All rules are checked here on the server, inside a Firestore transaction,
+// so they can't be bypassed from the browser
+//   sessionCounts/{sessionId}        -> { count }  number of bookings per session
+//   bookings/{sessionId}_{uid}       -> one doc per booking (the ID itself blocks duplicates)
+
+const findSession = (id) => SESSIONS.find((s) => s.id === id)
+
+/**
+ * getSessions — callable (public; signed-in users also get their own booking status)
+ * Returns every session with spots left and a status: open | full | clash | booked | past
+ */
+export const getSessions = onCall(async (request) => {
+  const countSnaps = await db.getAll(...SESSIONS.map((s) => db.doc(`sessionCounts/${s.id}`)))
+  const counts = Object.fromEntries(
+    countSnaps.map((snap, i) => [SESSIONS[i].id, snap.exists ? snap.data().count : 0]),
+  )
+
+  let bookedIds = new Set()
+  if (request.auth) {
+    const mine = await db.collection('bookings').where('uid', '==', request.auth.uid).get()
+    bookedIds = new Set(mine.docs.map((d) => d.data().sessionId))
+  }
+  const bookedSessions = SESSIONS.filter((s) => bookedIds.has(s.id))
+  const now = melbourneNow()
+
+  const sessions = SESSIONS.map((s) => {
+    const spotsLeft = Math.max(0, s.capacity - counts[s.id])
+    const clash = findClash(s, bookedSessions)
+    const booked = bookedIds.has(s.id)
+    return {
+      ...s,
+      spotsLeft,
+      clashWith: clash ? `${clash.title} (${clash.start}–${clash.end})` : null,
+      status: sessionStatus(s, { booked, spotsLeft, clash, now }),
+    }
+  })
+  return { sessions, now }
+})
+
+/**
+ * bookSession — callable, sign-in required. data: { sessionId }
+ * Rejects: unknown session, already started, already booked, full, or a time clash.
+ */
+export const bookSession = onCall(async (request) => {
+  if (!request.auth) {
+    throw new HttpsError('unauthenticated', 'Please sign in to book a session.')
+  }
+  const uid = request.auth.uid
+  const session = findSession(String(request.data?.sessionId || ''))
+  if (!session) throw new HttpsError('not-found', 'That session does not exist.')
+  if (hasStarted(session)) {
+    throw new HttpsError('failed-precondition', 'This session has already started.')
+  }
+
+  const countRef = db.doc(`sessionCounts/${session.id}`)
+  const bookingRef = db.doc(`bookings/${session.id}_${uid}`)
+
+  const spotsLeft = await db.runTransaction(async (t) => {
+    // All reads first (a Firestore transaction rule), then the writes
+    const [countSnap, bookingSnap, mine] = await Promise.all([
+      t.get(countRef),
+      t.get(bookingRef),
+      t.get(db.collection('bookings').where('uid', '==', uid)),
+    ])
+
+    if (bookingSnap.exists) {
+      throw new HttpsError('already-exists', 'You have already booked this session.')
+    }
+    const count = countSnap.exists ? countSnap.data().count : 0
+    if (count >= session.capacity) {
+      throw new HttpsError('resource-exhausted', 'Sorry, this session is now full.')
+    }
+    const booked = mine.docs.map((d) => findSession(d.data().sessionId)).filter(Boolean)
+    const clash = findClash(session, booked)
+    if (clash) {
+      throw new HttpsError(
+        'failed-precondition',
+        `This clashes with ${clash.title} (${clash.start}–${clash.end}) that you already booked.`,
+      )
+    }
+
+    t.set(countRef, { count: count + 1 }, { merge: true })
+    t.set(bookingRef, {
+      uid,
+      sessionId: session.id,
+      email: request.auth.token.email || '',
+      createdAt: Timestamp.now(),
+    })
+    return session.capacity - count - 1
+  })
+
+  logger.info('Session booked', { uid, sessionId: session.id })
+  return { success: true, sessionId: session.id, spotsLeft }
+})
+
+/**
+ * cancelBooking — callable, sign-in required. data: { sessionId }
+ * Frees the spot again. Sessions that have already started can't be cancelled.
+ */
+export const cancelBooking = onCall(async (request) => {
+  if (!request.auth) {
+    throw new HttpsError('unauthenticated', 'Please sign in first.')
+  }
+  const session = findSession(String(request.data?.sessionId || ''))
+  if (!session) throw new HttpsError('not-found', 'That session does not exist.')
+  if (hasStarted(session)) {
+    throw new HttpsError('failed-precondition', 'This session has already started.')
+  }
+
+  const countRef = db.doc(`sessionCounts/${session.id}`)
+  const bookingRef = db.doc(`bookings/${session.id}_${request.auth.uid}`)
+
+  await db.runTransaction(async (t) => {
+    const [countSnap, bookingSnap] = await Promise.all([t.get(countRef), t.get(bookingRef)])
+    if (!bookingSnap.exists) {
+      throw new HttpsError('not-found', 'You have not booked this session.')
+    }
+    const count = countSnap.exists ? countSnap.data().count : 1
+    t.delete(bookingRef)
+    t.set(countRef, { count: Math.max(0, count - 1) }, { merge: true })
+  })
+
+  logger.info('Booking cancelled', { uid: request.auth.uid, sessionId: session.id })
+  return { success: true, sessionId: session.id }
+})

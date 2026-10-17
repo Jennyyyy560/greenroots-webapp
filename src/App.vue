@@ -3,6 +3,7 @@
     <!-- BR E.3: first Tab stop lets keyboard users jump past the navigation (WCAG 2.4.1) -->
     <a href="#main-content" class="skip-link" @click.prevent="focusMain">Skip to main content</a>
     <NavBar />
+    <OfflineBanner />
     <main id="main-content" ref="mainEl" tabindex="-1">
       <router-view />
     </main>
@@ -17,6 +18,7 @@ import { ref, nextTick } from 'vue'
 import { useRouter, START_LOCATION } from 'vue-router'
 import NavBar from './components/NavBar.vue'
 import AppFooter from './components/AppFooter.vue'
+import OfflineBanner from './components/OfflineBanner.vue'
 
 const router = useRouter()
 const mainEl = ref(null)

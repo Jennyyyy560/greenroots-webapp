@@ -29,6 +29,12 @@ const routes = [
     component: () => import('../views/ImpactView.vue'),
     meta: { title: 'Our Impact' },
   },
+  {
+    path: '/open-data',
+    name: 'OpenData',
+    component: () => import('../views/OpenDataView.vue'),
+    meta: { title: 'Open Data API' },
+  },
   { path: '/resources', name: 'Resources', component: ResourcesView, meta: { title: 'Resources' } },
   { path: '/account', name: 'Account', component: AccountView, meta: { title: 'My Account' } },
   { path: '/contact', name: 'Contact', component: ContactView, meta: { title: 'Contact' } },

@@ -7,6 +7,12 @@
           <p class="footer-muted small mb-0">Urban Greening, Tree-Planting &amp; Biodiversity</p>
         </div>
         <div class="col-md-6 text-md-end">
+          <!-- Links for partners and developers that don't need a place in the main menu -->
+          <nav aria-label="Footer" class="mb-1">
+            <router-link to="/open-data" class="footer-link small">Open Data API</router-link>
+            <span class="footer-muted small mx-2" aria-hidden="true">·</span>
+            <router-link to="/resources" class="footer-link small">Accessibility</router-link>
+          </nav>
           <p class="footer-muted small mb-0">
             &copy; 2026 GreenRoots Melbourne. All rights reserved.
           </p>
@@ -19,8 +25,14 @@
 <script setup></script>
 
 <style scoped>
-/* 85% white on #1b4332 = ~10:1 contrast (WCAG AA needs 4.5:1) */
 .footer-muted {
   color: rgba(255, 255, 255, 0.85);
+}
+.footer-link {
+  color: #fff;
+  text-decoration: underline;
+}
+.footer-link:hover {
+  color: #d8f3dc;
 }
 </style>

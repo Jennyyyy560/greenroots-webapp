@@ -84,7 +84,13 @@ export async function exportPDF(rows, columns, baseName, title) {
 export async function exportExcel(rows, columns, baseName) {
   const { default: writeExcelFile } = await import('write-excel-file/browser')
 
-  const headerRow = columns.map((c) => ({ value: c.label, fontWeight: 'bold' }))
+  // Green header to match the PDF export and the site's brand colour
+  const headerRow = columns.map((c) => ({
+    value: c.label,
+    fontWeight: 'bold',
+    color: '#ffffff',
+    backgroundColor: '#2d6a4f',
+  }))
   const dataRows = rows.map((row) =>
     columns.map((c) => {
       const value = c.excelValue ? c.excelValue(row[c.key], row) : cellText(row, c)

@@ -22,6 +22,13 @@ const routes = [
     meta: { title: 'Get Involved' },
   },
   { path: '/explore', name: 'Explore', component: ExploreView, meta: { title: 'Explore & Map' } },
+  {
+    // Lazy-loaded so Chart.js is only downloaded when someone opens this page
+    path: '/impact',
+    name: 'Impact',
+    component: () => import('../views/ImpactView.vue'),
+    meta: { title: 'Our Impact' },
+  },
   { path: '/resources', name: 'Resources', component: ResourcesView, meta: { title: 'Resources' } },
   { path: '/account', name: 'Account', component: AccountView, meta: { title: 'My Account' } },
   { path: '/contact', name: 'Contact', component: ContactView, meta: { title: 'Contact' } },

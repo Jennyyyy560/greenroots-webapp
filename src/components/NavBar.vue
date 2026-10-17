@@ -1,5 +1,5 @@
 <template>
-  <nav class="navbar navbar-expand-lg navbar-dark bg-greenroots" aria-label="Main navigation">
+  <nav class="navbar navbar-expand-xl navbar-dark bg-greenroots" aria-label="Main navigation">
     <div class="container">
       <router-link class="navbar-brand fw-bold" to="/"> 🌿 GreenRoots Melbourne </router-link>
 
@@ -41,6 +41,11 @@
             </router-link>
           </li>
           <li class="nav-item">
+            <router-link class="nav-link" active-class="active" to="/impact">
+              Our Impact
+            </router-link>
+          </li>
+          <li class="nav-item">
             <router-link class="nav-link" active-class="active" to="/resources">
               Resources
             </router-link>
@@ -76,6 +81,13 @@
 .nav-link {
   font-weight: 500;
   padding: 0.5rem 1rem !important;
+  white-space: nowrap; /* keep labels like "Explore & Map" on one line */
+}
+/* Nine links: tighten spacing on laptop widths so they fit on one row */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+  .nav-link {
+    padding: 0.5rem 0.55rem !important;
+  }
 }
 .nav-link:focus-visible {
   outline: 3px solid #d8f3dc;
@@ -89,7 +101,7 @@
   color: #d8f3dc !important;
   border-bottom: 2px solid #d8f3dc;
 }
-@media (max-width: 992px) {
+@media (max-width: 1199.98px) {
   .nav-link.active {
     border-bottom: none;
     background-color: rgba(255, 255, 255, 0.1);
@@ -107,7 +119,7 @@
   }
 }
 
-@media (max-width: 991.98px) {
+@media (max-width: 1199.98px) {
   .navbar-collapse {
     position: absolute;
     top: 100%;

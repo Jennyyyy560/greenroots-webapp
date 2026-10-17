@@ -103,6 +103,13 @@
 
       </div>
     </div>
+
+    <!-- Booking calendar: choose specific sessions once you've signed up (BR F.1) -->
+    <div class="row justify-content-center mt-5">
+      <div class="col-lg-10">
+        <BookingCalendar />
+      </div>
+    </div>
   </div>
 </template>
 
@@ -110,6 +117,7 @@
 import { ref, reactive } from 'vue'
 import { sendConfirmationEmail } from '../utils/email'
 import { sanitizeText } from '../utils/validators'
+import BookingCalendar from '../components/BookingCalendar.vue'
 
 const form = reactive({
   name: '',

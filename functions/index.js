@@ -13,6 +13,8 @@ import nodemailer from 'nodemailer'
 import PDFDocument from 'pdfkit'
 import { SESSIONS } from './sessions.js'
 import { melbourneNow, hasStarted, findClash, sessionStatus } from './booking.js'
+// Public read-only REST API (BR F.1 Open API) lives in its own file
+export { openApi } from './openApi.js'
 import { Buffer } from 'node:buffer'
 
 initializeApp()
@@ -288,7 +290,7 @@ export const bookSession = onCall(async (request) => {
   const bookingRef = db.doc(`bookings/${session.id}_${uid}`)
 
   const spotsLeft = await db.runTransaction(async (t) => {
-    // All reads first (a Firestore transaction rule), then the writes
+    // All reads first, then the writes
     const [countSnap, bookingSnap, mine] = await Promise.all([
       t.get(countRef),
       t.get(bookingRef),

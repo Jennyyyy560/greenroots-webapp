@@ -185,6 +185,97 @@
           </div>
         </div>
       </section>
+
+      <!-- Chart 4: live bookings read from Firestore (sessionCounts) through the getSessions
+           Cloud Function, so it changes as soon as a volunteer books or cancels -->
+      <section class="col-12" aria-labelledby="bookingsTitle">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <h2 id="bookingsTitle" class="h5">Live session bookings</h2>
+                <p class="small text-muted mb-2">
+                  Spots booked for upcoming volunteer sessions, read live from our Firestore
+                  database. Click a bar for details.
+                </p>
+              </div>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-dark"
+                :disabled="bookingsLoading"
+                @click="loadBookings"
+              >
+                {{ bookingsLoading ? 'Refreshing…' : 'Refresh' }}
+              </button>
+            </div>
+
+            <p v-if="bookingsError" class="alert alert-warning small" role="alert">
+              {{ bookingsError }}
+            </p>
+            <p v-else-if="!bookingsLoading && !bookings.labels.length" class="text-muted small">
+              No upcoming sessions for the selected filters.
+            </p>
+            <BarChart
+              v-else-if="bookings.labels.length"
+              :labels="bookings.labels"
+              :values="bookings.values"
+              horizontal
+              unit="spots booked"
+              :summary="bookingsSummary"
+              :height="Math.max(220, bookings.labels.length * 34)"
+              @select="selectSession"
+            />
+            <p v-if="bookingsUpdated" class="small text-muted mt-2 mb-0">
+              Updated {{ bookingsUpdated }}
+            </p>
+
+            <details v-if="bookings.labels.length" class="mt-3">
+              <summary>Show as table</summary>
+              <table class="table table-sm mt-2">
+                <caption class="visually-hidden">
+                  Spots booked per upcoming session
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Session</th>
+                    <th scope="col" class="text-end">Booked</th>
+                    <th scope="col" class="text-end">Capacity</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(s, i) in bookings.sessions" :key="s.id">
+                    <td>{{ bookings.labels[i] }}</td>
+                    <td class="text-end">{{ bookings.values[i] }}</td>
+                    <td class="text-end">{{ s.capacity }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </details>
+
+            <!-- Drill-down for the clicked session -->
+            <div v-if="selectedSession" class="drilldown mt-3 p-3 rounded" aria-live="polite">
+              <div class="d-flex justify-content-between align-items-center">
+                <h3 class="h6 mb-1">{{ selectedSession.title }}</h3>
+                <button
+                  type="button"
+                  class="btn-close"
+                  aria-label="Close session details"
+                  @click="selectedSession = null"
+                ></button>
+              </div>
+              <p class="small mb-1">
+                {{ selectedSession.date }}, {{ selectedSession.start }}–{{ selectedSession.end }} ·
+                {{ selectedSession.site }}
+              </p>
+              <p class="small mb-2">
+                <strong>{{ selectedSession.capacity - selectedSession.spotsLeft }}</strong> of
+                {{ selectedSession.capacity }} spots booked · {{ selectedSession.spotsLeft }} left
+              </p>
+              <router-link to="/get-involved" class="small">Book a session</router-link>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
 </template>
@@ -192,6 +283,7 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
 import BarChart from '../components/BarChart.vue'
+import { fetchSessions } from '../utils/booking'
 
 const SUBURBS = ['Sunshine', 'Braybrook', 'St Albans', 'Deer Park']
 // Status colours (good / fair / poor) — reserved for health
@@ -222,6 +314,30 @@ onMounted(async () => {
   }
 })
 
+// ---------- Live bookings from Firestore ----------
+// Loaded separately, so the other charts still work if this request fails (e.g. offline)
+const liveSessions = ref([])
+const bookingsLoading = ref(false)
+const bookingsError = ref('')
+const bookingsUpdated = ref('')
+const selectedSession = ref(null)
+
+async function loadBookings() {
+  bookingsLoading.value = true
+  bookingsError.value = ''
+  try {
+    const data = await fetchSessions()
+    // Only sessions that haven't started yet
+    liveSessions.value = data.sessions.filter((s) => s.status !== 'past')
+    bookingsUpdated.value = new Date().toLocaleTimeString('en-AU')
+  } catch (error) {
+    bookingsError.value = `Could not load live bookings: ${error.message}`
+  } finally {
+    bookingsLoading.value = false
+  }
+}
+onMounted(loadBookings)
+
 // Volunteer-hour records only store the site, so derive the suburb from the site name
 const suburbOfSite = (site) => SUBURBS.find((s) => site.startsWith(s)) || ''
 
@@ -248,7 +364,10 @@ const filteredHours = computed(() =>
 )
 
 // Close the drill-down when the filters change, since its list may no longer match
-watch([suburb, year], () => (selectedMonth.value = ''))
+watch([suburb, year], () => {
+  selectedMonth.value = ''
+  selectedSession.value = null
+})
 
 function resetFilters() {
   suburb.value = ''
@@ -297,6 +416,32 @@ const health = computed(() => ({
   colors: HEALTH.map((h) => h.color),
   values: HEALTH.map((h) => filteredTrees.value.filter((t) => t.health === h.label).length),
 }))
+
+// Same suburb and year filters as the other charts
+const bookings = computed(() => {
+  const list = liveSessions.value.filter(
+    (s) =>
+      (!suburb.value || suburbOfSite(s.site) === suburb.value) &&
+      (!year.value || s.date.startsWith(year.value)),
+  )
+  const short = (d) =>
+    new Date(`${d}T00:00:00`).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' })
+  return {
+    sessions: list,
+    labels: list.map((s) => `${short(s.date)} · ${s.title}`),
+    values: list.map((s) => s.capacity - s.spotsLeft),
+  }
+})
+
+function selectSession(label) {
+  const i = bookings.value.labels.indexOf(label)
+  selectedSession.value = i === -1 ? null : bookings.value.sessions[i]
+}
+
+const bookingsSummary = computed(() => {
+  const total = bookings.value.values.reduce((a, b) => a + b, 0)
+  return `Bar chart of spots booked for ${bookings.value.labels.length} upcoming sessions, ${total} spots booked in total.`
+})
 
 const percent = (n, total) => (total ? `${Math.round((n / total) * 100)}%` : '0%')
 

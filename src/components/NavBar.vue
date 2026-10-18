@@ -1,5 +1,5 @@
 <template>
-  <nav class="navbar navbar-expand-xl navbar-dark bg-greenroots" aria-label="Main navigation">
+  <nav class="navbar navbar-expand-lg navbar-dark bg-greenroots" aria-label="Main navigation">
     <div class="container">
       <router-link class="navbar-brand fw-bold" to="/"> 🌿 GreenRoots Melbourne </router-link>
 
@@ -22,13 +22,31 @@
               Home
             </router-link>
           </li>
-          <li class="nav-item">
-            <router-link class="nav-link" active-class="active" to="/about"> About </router-link>
-          </li>
-          <li class="nav-item">
-            <router-link class="nav-link" active-class="active" to="/programs">
-              Programs
-            </router-link>
+          <!-- About groups three related pages, following the A1.1 sitemap
+               (About Us > Impact & Reports). Bootstrap's dropdown supports keyboard:
+               Enter/Space opens it, arrow keys move, Esc closes. -->
+          <li class="nav-item dropdown">
+            <button
+              type="button"
+              class="nav-link dropdown-toggle"
+              :class="{ active: aboutActive }"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              About
+            </button>
+            <ul class="dropdown-menu">
+              <li v-for="item in ABOUT_LINKS" :key="item.to">
+                <router-link
+                  class="dropdown-item"
+                  active-class="active"
+                  :aria-current="route.path === item.to ? 'page' : null"
+                  :to="item.to"
+                >
+                  {{ item.label }}
+                </router-link>
+              </li>
+            </ul>
           </li>
           <li class="nav-item">
             <router-link class="nav-link" active-class="active" to="/get-involved">
@@ -41,23 +59,19 @@
             </router-link>
           </li>
           <li class="nav-item">
-            <router-link class="nav-link" active-class="active" to="/impact">
-              Our Impact
-            </router-link>
-          </li>
-          <li class="nav-item">
             <router-link class="nav-link" active-class="active" to="/resources">
               Resources
             </router-link>
           </li>
           <li class="nav-item">
-            <router-link class="nav-link" active-class="active" to="/account">
-              My Account
-            </router-link>
-          </li>
-          <li class="nav-item">
             <router-link class="nav-link" active-class="active" to="/contact">
               Contact
+            </router-link>
+          </li>
+          <!-- Account sits apart as a button so it doesn't read as another content page -->
+          <li class="nav-item ms-lg-2">
+            <router-link class="nav-link account-link" active-class="active" to="/account">
+              My Account
             </router-link>
           </li>
         </ul>
@@ -66,7 +80,21 @@
   </nav>
 </template>
 
-<script setup></script>
+<script setup>
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+
+const ABOUT_LINKS = [
+  { to: '/about', label: 'About Us' },
+  { to: '/programs', label: 'Programs' },
+  { to: '/impact', label: 'Our Impact' },
+]
+
+// Highlight "About" in the menu bar when any page inside it is open
+const aboutActive = computed(() => ABOUT_LINKS.some((item) => item.to === route.path))
+</script>
 
 <style scoped>
 .navbar {
@@ -83,11 +111,37 @@
   padding: 0.5rem 1rem !important;
   white-space: nowrap; /* keep labels like "Explore & Map" on one line */
 }
-/* Nine links: tighten spacing on laptop widths so they fit on one row */
-@media (min-width: 1200px) and (max-width: 1399.98px) {
+/* Small laptops: tighten spacing so the menu stays on one row */
+@media (min-width: 992px) and (max-width: 1199.98px) {
   .nav-link {
-    padding: 0.5rem 0.55rem !important;
+    padding: 0.5rem 0.6rem !important;
   }
+}
+/* The dropdown toggle is a <button>, so remove the browser's button styling */
+button.nav-link {
+  background: none;
+  border: 0;
+}
+.dropdown-item.active,
+.dropdown-item:active {
+  background-color: #2d6a4f;
+  color: #fff;
+}
+.dropdown-item:focus-visible {
+  outline: 3px solid #2d6a4f;
+  outline-offset: -3px;
+}
+/* My Account as an outlined button */
+.account-link {
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 6px;
+}
+/* Extra class in the selector so it beats the general .nav-link.active rule below */
+.nav-link.account-link.active,
+.nav-link.account-link.active:hover {
+  background-color: #fff;
+  color: #1b4332 !important;
+  border-bottom: 1px solid #fff;
 }
 .nav-link:focus-visible {
   outline: 3px solid #d8f3dc;
@@ -101,7 +155,7 @@
   color: #d8f3dc !important;
   border-bottom: 2px solid #d8f3dc;
 }
-@media (max-width: 1199.98px) {
+@media (max-width: 991.98px) {
   .nav-link.active {
     border-bottom: none;
     background-color: rgba(255, 255, 255, 0.1);
@@ -119,7 +173,7 @@
   }
 }
 
-@media (max-width: 1199.98px) {
+@media (max-width: 991.98px) {
   .navbar-collapse {
     position: absolute;
     top: 100%;
